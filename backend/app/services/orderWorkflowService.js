@@ -56,7 +56,7 @@ import { createForwardOrder } from "./delhivery/delhiveryForwardService.js";
 import { getDelhiveryLocalConfig } from "./delhiveryLocal/delhiveryLocalConfig.js";
 import { createLocalOrder } from "./delhiveryLocal/delhiveryLocalService.js";
 import { resolveLocalEligibility } from "./delhiveryLocal/delhiveryLocalRouting.js";
-import { shouldRouteToInternalDelivery } from "./codRoutingService.js";
+import { shouldRouteToInternalDelivery, isLocalCityCourierOnly } from "./codRoutingService.js";
 
 const DELIVERY_SEARCH_MAX_ATTEMPTS = () =>
   parseInt(process.env.DELIVERY_SEARCH_MAX_ATTEMPTS || "3", 10);
@@ -213,7 +213,7 @@ export async function dispatchOrderToDelhivery(orderId, orderDoc = null) {
     // Routing: an Ahmedabad intracity order (seller + customer both in the city) goes via
     // quick (Local) delivery; everything else goes via the courier (Express) flow below.
     const localConfig = await getDelhiveryLocalConfig();
-    if (localConfig.enabled && localConfig.hasCredentials) {
+    if (!isLocalCityCourierOnly() && localConfig.enabled && localConfig.hasCredentials) {
       const eligibility = await resolveLocalEligibility(orderId, orderDoc);
       await setDeliveryMode(orderId, eligibility.eligible ? "quick" : "courier");
       if (eligibility.eligible) {

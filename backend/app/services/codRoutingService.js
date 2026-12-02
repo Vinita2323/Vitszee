@@ -4,6 +4,15 @@ import { getDelhiveryLocalConfig } from "./delhiveryLocal/delhiveryLocalConfig.j
 import { evaluateLocalEligibility } from "./delhiveryLocal/delhiveryLocalRouting.js";
 
 /**
+ * Business switch: while ON (default), every in-city (Ahmedabad) order - COD or prepaid - is delivered by
+ * Delhivery courier. Neither internal captains nor Delhivery Local are used. Set
+ * LOCAL_CITY_COURIER_ONLY=false to restore the previous routing (internal for COD, Local for prepaid).
+ */
+export function isLocalCityCourierOnly() {
+  return String(process.env.LOCAL_CITY_COURIER_ONLY ?? "true").toLowerCase() !== "false";
+}
+
+/**
  * Checks if an order qualifies for Ahmedabad Quick Commerce.
  * An order qualifies if both seller and customer are located in Ahmedabad,
  * evaluated via coordinates, city names, or pincodes.
@@ -62,6 +71,11 @@ export async function shouldRouteToInternalDelivery(orderId, orderDoc = null) {
       .lean();
   }
   if (!order) return false;
+
+  if (isLocalCityCourierOnly()) {
+    logger.info(`[codRoutingService] Order #${orderId}: local-city courier-only is ON -> Delhivery courier (no internal captains)`);
+    return false;
+  }
 
   const paymentMode = String(order.paymentMode || "").toUpperCase();
   if (paymentMode !== "COD") {

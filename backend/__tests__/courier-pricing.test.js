@@ -1,6 +1,9 @@
 import { jest } from "@jest/globals";
 
 // Mocked Delhivery responses only: no network, no DB.
+// These suites cover the legacy local lanes, so the Ahmedabad courier-only switch is OFF here
+// (its ON behaviour is tested in the last test and in e2e-ahmedabad-cod-order.test.js).
+process.env.LOCAL_CITY_COURIER_ONLY = "false";
 const mockProductFind = jest.fn();
 const mockCategoryFind = jest.fn();
 const mockSellerFindById = jest.fn();
@@ -301,5 +304,21 @@ describe("courier shipping pricing", () => {
     });
     expect(q.quotedAt).toBeInstanceOf(Date);
     expect(q.reference).toMatch(/^CQ-/);
+  });
+
+  it("16. with the Ahmedabad courier-only switch ON, in-city COD and prepaid are priced as Delhivery courier", async () => {
+    process.env.LOCAL_CITY_COURIER_ONLY = "true";
+    try {
+      setup({ products: [product("p1", "s1")], local: { enabled: true, hasCredentials: true } });
+      for (const mode of ["COD", "ONLINE"]) {
+        courier.clearCourierQuoteCache();
+        const s = await snap({ address: AHMEDABAD_ADDRESS, paymentMode: mode });
+        expect(s.sellerBreakdownEntries[0].lane).toBe("courier");
+        expect(s.sellerBreakdownEntries[0].breakdown.riderPayoutTotal).toBe(0);
+      }
+      expect(mockRateQuote).toHaveBeenCalled();
+    } finally {
+      process.env.LOCAL_CITY_COURIER_ONLY = "false";
+    }
   });
 });
