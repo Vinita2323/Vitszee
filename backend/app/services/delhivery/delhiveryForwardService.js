@@ -12,8 +12,8 @@ import {
   DelhiveryCancellationFailedError,
   DelhiveryTrackingFailedError,
   DelhiveryInvalidRequestError,
-  DelhiveryPickupRequestError,
 } from "./delhiveryErrors.js";
+import { schedulePickup, applyPickupStatus } from "./delhiveryPickupService.js";
 import { emitOrderStatusUpdate } from "../orderSocketEmitter.js";
 
 // Shipment states that mean a real, live shipment exists at Delhivery.
@@ -313,7 +313,24 @@ export async function createForwardOrder(orderId, options = {}) {
     ],
   };
 
+  // Kept apart from tracking data. Customer name, phone and address are already in dropDetails.
+  const sent = manifest.shipments[0];
+  shipment.manifestRequest = {
+    pickup_location: pickupLocationName,
+    order: sent.order,
+    order_date: sent.order_date,
+    payment_mode: sent.payment_mode,
+    cod_amount: sent.cod_amount,
+    total_amount: sent.total_amount,
+    quantity: sent.quantity,
+    weight: sent.weight,
+    shipping_mode: sent.shipping_mode,
+    pin: sent.pin,
+  };
+  shipment.shippingModeRequested = sent.shipping_mode;
+
   try {
+    let stored = shipment;
     const response = await sendDelhiveryRequest({
       method: "POST",
       path: "/api/cmu/create.json",
@@ -339,7 +356,22 @@ export async function createForwardOrder(orderId, options = {}) {
     shipment.providerStatus = "Manifested";
     shipment.failureReason = null;
     shipment.lastProviderResponse = body;
+    shipment.manifestResponse = body;
     shipment.lastProviderSyncAt = new Date();
+    // A new waybill has no pickup yet; earlier attempts stay in pickupAttempts.
+    shipment.pickupStatus = undefined;
+    shipment.pickupRequestId = undefined;
+    shipment.pickupDate = undefined;
+    shipment.pickupTime = undefined;
+    shipment.pickupRequestedAt = undefined;
+    const returnedMode = pkg.shipping_mode || pkg.mode || body.shipping_mode || null;
+    shipment.shippingModeReturned = returnedMode ? String(returnedMode) : undefined;
+    logger.info(
+      `[Delhivery] Order #${orderId} shipping mode requested=${sent.shipping_mode} returned=${returnedMode || "not in response"}`
+    );
+    if (returnedMode && String(returnedMode)[0].toUpperCase() !== String(sent.shipping_mode)[0].toUpperCase()) {
+      logger.warn(`[Delhivery] Shipping mode mismatch for order #${orderId} (AWB ${waybill})`);
+    }
     shipment.timeline.push({
       status: "ORDER_CREATED",
       providerStatus: "Manifested",
@@ -364,28 +396,26 @@ export async function createForwardOrder(orderId, options = {}) {
     });
 
     if (config.autoPickupRequest) {
-      // A pickup request tells Delhivery to collect from the seller. Failure here does not
-      // invalidate the shipment, so it is logged and retried by the admin action.
+      // A manifested shipment is not yet scheduled for pickup. The result, good or bad, is
+      // recorded on the shipment; a pickup failure never fails the shipment itself.
       try {
-        const pickupRequest = await createPickupRequest(pickupLocationName);
-        shipment.pickupRequestId = String(pickupRequest.pickup_id || "");
-        shipment.timeline.push({
-          status: shipment.shipmentStatus,
-          description: `Pickup requested from Delhivery (id ${pickupRequest.pickup_id}, ${pickupRequest.pickup_date} ${pickupRequest.pickup_time})`,
-          source: "api",
-          timestamp: new Date(),
+        const pickup = await schedulePickup({
+          warehouse: pickupLocationName,
+          shipments: [shipment],
+          triggerSource: "automatic",
         });
-        await shipment.save();
+        stored = pickup.updated[0] || shipment;
       } catch (pickupError) {
-        logger.warn(`[Delhivery] Pickup request failed for order #${orderId}: ${pickupError.message}`);
+        logger.error(`[Delhivery] Could not record pickup result for order #${orderId}: ${pickupError.message}`);
       }
     }
 
-    return shipment;
+    return stored;
   } catch (err) {
     shipment.shipmentStatus = "FAILED";
     shipment.failureReason = err.message;
     shipment.lastProviderResponse = err.details || { error: err.message };
+    shipment.manifestResponse = shipment.lastProviderResponse;
     await shipment.save();
 
     order.deliveryProvider = "delhivery";
@@ -397,35 +427,6 @@ export async function createForwardOrder(orderId, options = {}) {
       ? err
       : new DelhiveryOrderCreationFailedError(err.message, err.details);
   }
-}
-
-/**
- * Asks Delhivery to collect parcels from a pickup location.
- * Pickups requested after the cut-off hour are scheduled for the next day.
- */
-export async function createPickupRequest(pickupLocationName, { packageCount = 1, date = null, time = null } = {}) {
-  const config = await getDelhiveryConfig();
-  const when = date ? new Date(date) : new Date();
-  if (!date && when.getHours() >= config.pickupCutoffHour) {
-    when.setDate(when.getDate() + 1);
-  }
-
-  const response = await sendDelhiveryRequest({
-    method: "POST",
-    path: "/fm/request/new/",
-    json: {
-      pickup_location: pickupLocationName,
-      pickup_date: when.toISOString().slice(0, 10),
-      pickup_time: time || config.pickupTime,
-      expected_package_count: packageCount,
-    },
-  });
-
-  const body = response.data || {};
-  if (!body.pickup_id) {
-    throw new DelhiveryPickupRequestError(extractDelhiveryErrorMessage(body, "Delhivery refused the pickup request."), body);
-  }
-  return body;
 }
 
 /**
@@ -477,6 +478,9 @@ export async function cancelForwardOrder(orderId, cancelReason = "Cancelled by u
   shipment.providerStatus = "Cancelled";
   shipment.cancelledAt = now;
   shipment.failureReason = cancelReason;
+  if (!shipment.manifestResponse && shipment.lastProviderResponse?.packages) {
+    shipment.manifestResponse = shipment.lastProviderResponse;
+  }
   shipment.lastProviderResponse = body;
   shipment.lastProviderSyncAt = now;
   shipment.timeline.push({
@@ -569,7 +573,8 @@ export async function trackForwardOrder(orderIdOrAwb) {
     });
   }
 
-  shipment.lastProviderResponse = body;
+  applyPickupStatus(shipment, reachedStatus, rawStatus);
+  shipment.lastTrackingResponse = body;
   shipment.lastProviderSyncAt = new Date();
   await shipment.save();
 

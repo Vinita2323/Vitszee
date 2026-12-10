@@ -11,8 +11,8 @@ import {
   createForwardOrder,
   cancelForwardOrder,
   trackForwardOrder,
-  createPickupRequest,
 } from "../services/delhivery/delhiveryForwardService.js";
+import { requestOrderPickup } from "../services/delhivery/delhiveryPickupService.js";
 import { ensureSellerPickupLocation } from "../services/delhivery/delhiveryWarehouseService.js";
 import { processDelhiveryWebhook } from "../services/delhivery/delhiveryWebhookService.js";
 import { localStatusLabel } from "../services/delhiveryLocal/delhiveryLocalStatusMapper.js";
@@ -190,16 +190,28 @@ export const syncShipmentTracking = async (req, res) => {
 
 /**
  * POST /api/delhivery/pickup-request (Admin only)
- * Asks Delhivery to collect parcels from a pickup location.
+ * Asks Delhivery to collect one order's parcel and records the result on that shipment.
+ * `force` skips the local "already scheduled / open request" checks (e.g. the request was
+ * cancelled in the Delhivery panel); Delhivery still applies its own rules.
  */
 export const triggerPickupRequest = async (req, res) => {
+  // A Delhivery 401/403 is not the admin's session expiring; the web app logs out on 401.
+  const clientStatus = (status) => (status === 401 || status === 403 ? 502 : status || 400);
   try {
-    const { pickupLocation, packageCount = 1, date, time } = req.body || {};
-    if (!pickupLocation) return handleResponse(res, 400, "pickupLocation is required");
-    const result = await createPickupRequest(pickupLocation, { packageCount, date, time });
-    return handleResponse(res, 200, "Pickup requested", result);
+    const { orderId, pickupLocation, date, time, force } = req.body || {};
+    const result = await requestOrderPickup({ orderId, pickupLocation, date, time, force: force === true });
+    if (!result.success) {
+      return handleResponse(res, clientStatus(result.statusCode), result.errorMessage, {
+        outcome: result.outcome,
+        shipmentsUpdated: result.shipmentsUpdated,
+      });
+    }
+    return handleResponse(res, 200, "Pickup requested", {
+      ...result.body,
+      shipmentsUpdated: result.shipmentsUpdated,
+    });
   } catch (err) {
-    return handleResponse(res, err.statusCode || 400, err.message);
+    return handleResponse(res, clientStatus(err.statusCode), err.message);
   }
 };
 

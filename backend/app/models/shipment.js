@@ -197,9 +197,48 @@ const shipmentSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // Delhivery courier only. No defaults, so records created before these fields stay untouched.
+    manifestRequest: mongoose.Schema.Types.Mixed,
+    manifestResponse: mongoose.Schema.Types.Mixed,
+    lastTrackingResponse: mongoose.Schema.Types.Mixed,
+    shippingModeRequested: String,
+    shippingModeReturned: String,
+    pickupStatus: {
+      type: String,
+      enum: ["SCHEDULED", "FAILED", "UNKNOWN", "AWAITING_CONFIRMATION", "PICKED_UP", "NOT_PICKED"],
+    },
+    pickupDate: String, // YYYY-MM-DD, Asia/Kolkata
+    pickupTime: String,
+    pickupRequestedAt: Date,
+    // Append-only history of pickup requests.
+    pickupAttempts: {
+      type: [
+        {
+          _id: false,
+          pickupRequestId: String,
+          shipmentId: mongoose.Schema.Types.ObjectId,
+          awbNumber: String,
+          warehouse: String,
+          pickupDate: String,
+          pickupTime: String,
+          packageCount: Number,
+          requestedAt: Date,
+          respondedAt: Date,
+          httpStatus: Number,
+          providerResponse: mongoose.Schema.Types.Mixed,
+          success: Boolean,
+          outcome: String,
+          errorMessage: String,
+          retryCount: Number,
+          triggerSource: { type: String, enum: ["automatic", "manual"] },
+        },
+      ],
+      default: undefined,
+    },
     environment: {
       type: String,
-      enum: ["sandbox", "production"],
+      // Delhivery courier writes "staging", Delhivery Local writes "sandbox".
+      enum: ["sandbox", "staging", "production"],
       default: "sandbox",
     },
     timeline: [

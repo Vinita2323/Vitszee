@@ -4,6 +4,7 @@ import logger from "../logger.js";
 import { mapDelhiveryStatus, isValidForwardStatusTransition } from "./delhiveryStatusMapper.js";
 import { applyForwardStatusTimestamps } from "./delhiveryForwardService.js";
 import { syncOrderWithShipmentStatus } from "./delhiveryOrderSync.js";
+import { applyPickupStatus } from "./delhiveryPickupService.js";
 
 const SENSITIVE_HEADERS = new Set(["authorization", "token", "x-token", "x-webhook-secret", "cookie"]);
 
@@ -113,7 +114,8 @@ export async function processDelhiveryWebhook(payload = {}, headers = {}) {
         metadata: payload,
       });
       shipment.lastProviderSyncAt = new Date();
-      shipment.lastProviderResponse = payload;
+      shipment.lastTrackingResponse = payload;
+      applyPickupStatus(shipment, normalizedStatus, rawStatus);
       await shipment.save();
 
       await syncOrderWithShipmentStatus(shipment, normalizedStatus, { rawStatus, remarks: instructions });
@@ -129,7 +131,7 @@ export async function processDelhiveryWebhook(payload = {}, headers = {}) {
         metadata: payload,
       });
       shipment.lastProviderSyncAt = new Date();
-      shipment.lastProviderResponse = payload;
+      shipment.lastTrackingResponse = payload;
       await shipment.save();
     } else {
       logger.info(

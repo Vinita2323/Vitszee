@@ -86,7 +86,7 @@ const OrderDetail = () => {
     const handleRequestPickup = async () => {
         setIsShipmentActionLoading(true);
         try {
-            await adminApi.requestDelhiveryPickup({ pickupLocation: shipment?.pickupLocationName, packageCount: 1 });
+            await adminApi.requestDelhiveryPickup({ orderId });
             showToast("Pickup requested from Delhivery", "success");
             await fetchShipment();
         } catch (err) {

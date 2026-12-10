@@ -83,6 +83,8 @@ export async function sendDelhiveryRequest({
   json = null,
   form = null,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  // Pass 0 for calls that must not be re-sent blindly (a timed-out POST may have been processed).
+  retries = MAX_RETRIES,
 }) {
   const config = await getDelhiveryConfig();
 
@@ -107,7 +109,7 @@ export async function sendDelhiveryRequest({
   let attempt = 0;
   let lastError = null;
 
-  while (attempt <= MAX_RETRIES) {
+  while (attempt <= retries) {
     const startTime = Date.now();
     try {
       logger.info(`[Delhivery] HTTP ${method} ${path} (Attempt ${attempt + 1})`, {
@@ -138,6 +140,7 @@ export async function sendDelhiveryRequest({
       lastError = err;
       const httpStatus = err.response?.status;
       const responseData = err.response?.data;
+      const fail = (error) => Object.assign(error, { httpStatus: httpStatus || null });
 
       logger.warn(`[Delhivery] Request failed HTTP ${httpStatus || "ERR"} in ${Date.now() - startTime}ms`, {
         requestId,
@@ -147,40 +150,40 @@ export async function sendDelhiveryRequest({
       });
 
       if (httpStatus === 401 || httpStatus === 403) {
-        throw new DelhiveryAuthError(
+        throw fail(new DelhiveryAuthError(
           extractDelhiveryErrorMessage(responseData, "Delhivery authentication failed."),
           responseData
-        );
+        ));
       }
 
       if (httpStatus === 400 || httpStatus === 404 || httpStatus === 415 || httpStatus === 422) {
-        throw new DelhiveryInvalidRequestError(
+        throw fail(new DelhiveryInvalidRequestError(
           extractDelhiveryErrorMessage(responseData, "Invalid request sent to Delhivery."),
           responseData
-        );
+        ));
       }
 
       if (httpStatus === 429) {
-        throw new DelhiveryRateLimitError(
+        throw fail(new DelhiveryRateLimitError(
           extractDelhiveryErrorMessage(responseData, "Delhivery API rate limit exceeded."),
           responseData
-        );
+        ));
       }
 
       const isTimeout = err.code === "ECONNABORTED" || err.message?.includes("timeout");
       const isRetryable =
         !httpStatus || httpStatus >= 500 || isTimeout || err.code === "ENOTFOUND" || err.code === "ECONNRESET";
 
-      if (!isRetryable || attempt >= MAX_RETRIES) {
+      if (!isRetryable || attempt >= retries) {
         if (isTimeout) {
-          throw new DelhiveryTimeoutError("Delhivery API request timed out.", responseData);
+          throw fail(new DelhiveryTimeoutError("Delhivery API request timed out.", responseData));
         }
-        throw new DelhiveryError(
+        throw fail(new DelhiveryError(
           extractDelhiveryErrorMessage(responseData, err.message || "Delhivery request failed."),
           "DELHIVERY_REQUEST_FAILED",
           httpStatus || 502,
           responseData
-        );
+        ));
       }
 
       attempt++;
