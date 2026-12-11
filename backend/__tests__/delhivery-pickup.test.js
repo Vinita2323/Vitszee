@@ -133,6 +133,8 @@ beforeEach(async () => {
         reply({ success: true, upload_wbn: "UPL1", packages: [{ status: "Success", waybill: String(++waybill) }] });
     } else if (url.includes("/fm/request/new/")) answer = next("pickup");
     else if (url.includes("/api/v1/packages/json/")) answer = next("track");
+    // City/state are looked up from the pincode even with the serviceability check off.
+    else if (url.includes("/c/api/pin-codes/json/")) answer = reply({ delivery_codes: [] });
     else throw new Error(`Unexpected Delhivery call: ${url}`);
     if (answer instanceof Error) throw answer;
     return answer;
