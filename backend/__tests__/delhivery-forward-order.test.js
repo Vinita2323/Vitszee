@@ -200,6 +200,30 @@ describe("Delhivery forward shipment flow", () => {
     expect(shipment.shipmentStatus).toBe("ORDER_CREATED");
   });
 
+  it("takes city and state from the pincode, not from stale app text", async () => {
+    mockOrderLookup(
+      buildOrder({
+        address: {
+          name: "Test Customer",
+          phone: "9876543210",
+          address: "B-403, New Ranip, Ranip, Gujarat 382470, India",
+          city: "Indore, Madhya Pradesh, 452001",
+        },
+      })
+    );
+    mockShipmentFindOne.mockResolvedValue(null);
+    mockAxios.mockResolvedValueOnce(pincodeResponse(382480));
+    mockAxios.mockResolvedValueOnce(pincodeResponse(382470, { city: "Ahmedabad", state_code: "GJ" }));
+    mockAxios.mockResolvedValueOnce(manifestSuccess());
+
+    await createForwardOrder("ORD-9999");
+
+    const payload = JSON.parse(new URLSearchParams(mockAxios.mock.calls[2][0].data).get("data"));
+    expect(payload.shipments[0]).toEqual(
+      expect.objectContaining({ pin: "382470", city: "Ahmedabad", state: "Gujarat" })
+    );
+  });
+
   it("sends COD orders with the collectable amount", async () => {
     mockOrderLookup(buildOrder({ paymentMode: "COD" }));
     mockShipmentFindOne.mockResolvedValue(null);

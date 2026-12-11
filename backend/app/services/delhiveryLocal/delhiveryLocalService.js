@@ -16,6 +16,8 @@ import {
   DelhiveryLocalTrackingFailedError,
   DelhiveryLocalConfigError,
 } from "./delhiveryLocalErrors.js";
+import { getPincodeServiceability } from "../delhivery/delhiveryForwardService.js";
+import { cityStateFromPostal } from "../delhivery/delhiveryPincode.js";
 import { syncOrderWithShipmentStatus } from "../delhivery/delhiveryOrderSync.js";
 import { isValidForwardStatusTransition } from "../delhivery/delhiveryStatusMapper.js";
 import { resolveSellerPickupDetails, ensureSellerPickupLocation } from "../delhivery/delhiveryWarehouseService.js";
@@ -121,7 +123,7 @@ function resolveDropDetails(order, config) {
 
   let pinCode = String(address.pincode || "").trim();
   if (!/^\d{6}$/.test(pinCode)) {
-    const match = address1.match(/\b\d{6}\b/);
+    const match = `${address1} ${address.city || ""}`.match(/\b\d{6}\b/);
     pinCode = match ? match[0] : "";
   }
 
@@ -257,6 +259,12 @@ export async function createLocalOrder(orderId) {
   const seller = order.seller || {};
   const dropDetails = resolveDropDetails(order, config);
   const pickupDetails = resolvePickupDetails(seller, config);
+
+  // City/state follow the pincode; the app's text is kept only if the lookup fails.
+  if (dropDetails.pinCode) {
+    const postal = await getPincodeServiceability(dropDetails.pinCode).catch(() => null);
+    Object.assign(dropDetails, cityStateFromPostal(postal));
+  }
 
   // Make sure the seller has a registered pickup location name (kept in sync with Express).
   try {

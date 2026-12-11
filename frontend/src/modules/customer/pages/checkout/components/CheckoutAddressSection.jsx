@@ -131,7 +131,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
                     className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[#1A4516] focus:border-[#1A4516] text-sm"
                   />
                   <Input
-                    placeholder="Pincode (e.g. 452001) - optional"
+                    placeholder="6-digit pincode*"
                     value={recipientData.pincode}
                     onChange={(e) =>
                       onRecipientDataChange({ ...recipientData, pincode: e.target.value })
