@@ -44,6 +44,8 @@ export const LocationProvider = ({ children }) => {
       city: "Indore",
       state: "Madhya Pradesh",
       pincode: "452001",
+      // Placeholder for browsing only. Checkout must never deliver here.
+      isDefault: true,
       latitude: 22.71760605465747,
       longitude: 75.87197264240304,
     };
@@ -175,6 +177,8 @@ export const LocationProvider = ({ children }) => {
               : null,
           placeId: typeof addr?.placeId === "string" ? addr.placeId : null,
           phone: profile?.phone ?? "",
+          landmark: addr.landmark || "",
+          pincode: addr.pincode || "",
           isCurrent: idx === 0,
         })),
       );

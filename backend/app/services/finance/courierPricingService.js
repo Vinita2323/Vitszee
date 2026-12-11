@@ -3,7 +3,7 @@ import logger from "../logger.js";
 import { getDelhiveryConfig } from "../delhivery/delhiveryConfig.js";
 import { getDelhiveryLocalConfig } from "../delhiveryLocal/delhiveryLocalConfig.js";
 import { evaluateLocalEligibility, dropPincode } from "../delhiveryLocal/delhiveryLocalRouting.js";
-import { isLocalCityCourierOnly } from "../codRoutingService.js";
+import { isLocalCityCourierOnly, isDelhiverySameDay } from "../codRoutingService.js";
 import { checkForwardServiceability, getForwardRateQuote } from "../delhivery/delhiveryForwardService.js";
 
 /**
@@ -85,7 +85,7 @@ export async function resolveDeliveryLane({ seller, address, paymentMode }) {
   // Same switch as dispatch, so the price shown at checkout matches the lane actually used.
   if (isLocalCityCourierOnly()) return { lane: DELIVERY_LANE.COURIER, evaluation };
   const isCod = String(paymentMode || "").toUpperCase() === "COD";
-  if (isCod && evaluation.eligible) return { lane: DELIVERY_LANE.INTERNAL, evaluation };
+  if (isCod && evaluation.eligible && !isDelhiverySameDay()) return { lane: DELIVERY_LANE.INTERNAL, evaluation };
   if (localConfig.enabled && localConfig.hasCredentials && evaluation.eligible) {
     return { lane: DELIVERY_LANE.QUICK, evaluation };
   }
