@@ -4,11 +4,21 @@ import { getDelhiveryLocalConfig } from "./delhiveryLocal/delhiveryLocalConfig.j
 import { evaluateLocalEligibility } from "./delhiveryLocal/delhiveryLocalRouting.js";
 
 /**
+ * Same-day switch (DELHIVERY_SAME_DAY=true): every in-city order, COD or prepaid, goes to
+ * Delhivery Local. No internal captains. Overrides LOCAL_CITY_COURIER_ONLY.
+ * Also needs DELHIVERY_LOCAL_ENABLED=true and an account Delhivery has activated for Local.
+ */
+export function isDelhiverySameDay() {
+  return String(process.env.DELHIVERY_SAME_DAY ?? "false").toLowerCase() === "true";
+}
+
+/**
  * Business switch: while ON (default), every in-city (Ahmedabad) order - COD or prepaid - is delivered by
  * Delhivery courier. Neither internal captains nor Delhivery Local are used. Set
  * LOCAL_CITY_COURIER_ONLY=false to restore the previous routing (internal for COD, Local for prepaid).
  */
 export function isLocalCityCourierOnly() {
+  if (isDelhiverySameDay()) return false;
   return String(process.env.LOCAL_CITY_COURIER_ONLY ?? "true").toLowerCase() !== "false";
 }
 
@@ -71,6 +81,8 @@ export async function shouldRouteToInternalDelivery(orderId, orderDoc = null) {
       .lean();
   }
   if (!order) return false;
+
+  if (isDelhiverySameDay()) return false;
 
   if (isLocalCityCourierOnly()) {
     logger.info(`[codRoutingService] Order #${orderId}: local-city courier-only is ON -> Delhivery courier (no internal captains)`);

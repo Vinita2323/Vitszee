@@ -15,6 +15,7 @@ import {
 } from "./delhiveryErrors.js";
 import { schedulePickup, applyPickupStatus } from "./delhiveryPickupService.js";
 import { emitOrderStatusUpdate } from "../orderSocketEmitter.js";
+import { cityStateFromPostal } from "./delhiveryPincode.js";
 
 // Shipment states that mean a real, live shipment exists at Delhivery.
 export const LIVE_FORWARD_STATUSES = [
@@ -153,16 +154,19 @@ function resolveDropDetails(order) {
     throw new DelhiveryInvalidRequestError("Customer phone number is missing or invalid (must be 10 digits).");
   }
 
-  const line = clean(address.fullAddress || address.address || address.landmark, 250);
+  const street = clean(address.fullAddress || address.address, 250);
+  const landmark = clean(address.landmark, 100);
+  const line = landmark && !street.toLowerCase().includes(landmark.toLowerCase())
+    ? clean([street, landmark].filter(Boolean).join(", "), 250)
+    : street;
   if (!line) throw new DelhiveryInvalidRequestError("Customer delivery address is missing.");
 
   let pin = String(address.pincode || "").trim();
   if (!/^\d{6}$/.test(pin)) {
-    const match = line.match(/\b\d{6}\b/);
-    const fromSaved = Array.isArray(customer.addresses)
-      ? customer.addresses.find((a) => /^\d{6}$/.test(String(a?.pincode || "").trim()))?.pincode
-      : null;
-    pin = match ? match[0] : String(fromSaved || "").trim();
+    // Only this delivery address may supply the pincode: another saved address could be
+    // in a different city. Older apps put it in the city field.
+    const match = `${line} ${address.city || ""}`.match(/\b\d{6}\b/);
+    pin = match ? match[0] : "";
   }
   if (!/^\d{6}$/.test(pin)) {
     throw new DelhiveryInvalidRequestError("Customer delivery address is missing a valid 6-digit pincode.");
@@ -223,6 +227,7 @@ export async function createForwardOrder(orderId, options = {}) {
     String(order.paymentMode || "").toUpperCase() === "COD" ||
     String(order.payment?.method || "").toLowerCase() === "cash";
 
+  let postal = null;
   if (config.autoServiceabilityCheck) {
     const serviceability = await checkForwardServiceability({
       pickupPincode: pickup.pin,
@@ -235,7 +240,11 @@ export async function createForwardOrder(orderId, options = {}) {
       if (typeof order.save === "function") await order.save().catch(() => {});
       throw new DelhiveryServiceabilityError(serviceability.reason);
     }
+    postal = serviceability.data?.deliveryInfo;
+  } else {
+    postal = await getPincodeServiceability(drop.pin).catch(() => null);
   }
+  Object.assign(drop, cityStateFromPostal(postal));
 
   const pickupLocationName = await ensureSellerPickupLocation(seller);
 

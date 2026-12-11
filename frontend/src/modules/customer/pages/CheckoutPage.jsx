@@ -39,6 +39,7 @@ import { useSettings } from "@core/context/SettingsContext";
 import SlideToPay from "../components/shared/SlideToPay";
 import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import { getCachedGeocode, setCachedGeocode } from "@/core/utils/geocodeCache";
+import { deliveryLocationFields } from "@core/utils/deliveryAddress";
 import { getJSON, setJSON, STORAGE_KEYS } from "@core/utils/storage";
 import { createSocketTokenReader } from "@core/utils/authStorage";
 import {
@@ -170,7 +171,7 @@ const CheckoutPage = () => {
 
   // Hydrate currentAddress from currentLocation on initial load
   useEffect(() => {
-    if (currentLocation?.name && !currentAddress.address) {
+    if (currentLocation?.name && !currentLocation.isDefault && !currentAddress.address) {
       setCurrentAddress((prev) => ({
         ...prev,
         name: user?.name || "Customer",
@@ -247,7 +248,14 @@ const CheckoutPage = () => {
     savedRecipient?.phone || currentAddress.phone || "6268423925";
   const displayAddress = savedRecipient
     ? `${savedRecipient.completeAddress}${savedRecipient.landmark ? `, ${savedRecipient.landmark}` : ""}${savedRecipient.pincode ? ` - ${savedRecipient.pincode}` : ""}`
-    : `${currentAddress.address}${currentAddress.landmark ? `, ${currentAddress.landmark}` : ""}, ${currentAddress.city}`;
+    : [
+        currentAddress.address,
+        currentAddress.landmark,
+        // An address that already ends in a pincode needs no city suffix.
+        /\b\d{6}\b/.test(currentAddress.address) ? "" : currentAddress.city,
+      ]
+        .filter(Boolean)
+        .join(", ") || "Add a delivery address";
 
   useEffect(() => {
     if (!paymentMethods.length) return;
@@ -279,12 +287,13 @@ const CheckoutPage = () => {
         name: savedRecipient.name,
         address: savedRecipient.completeAddress,
         landmark: savedRecipient.landmark || "",
-        city: savedRecipient.pincode ? `${savedRecipient.pincode}` : "",
+        ...deliveryLocationFields({
+          address: savedRecipient.completeAddress,
+          pincode: savedRecipient.pincode,
+        }),
         phone: savedRecipient.phone,
-        location:
-          currentLocation?.latitude && currentLocation?.longitude
-            ? { lat: currentLocation.latitude, lng: currentLocation.longitude }
-            : undefined,
+        // The recipient's own coordinates, never the buyer's location.
+        location: savedRecipient.location,
       };
     }
 
@@ -298,11 +307,12 @@ const CheckoutPage = () => {
 
     return {
       ...currentAddress,
+      ...deliveryLocationFields(currentAddress),
       location: hasAddrLoc ? { lat: addrLoc.lat, lng: addrLoc.lng } : undefined,
     };
   };
 
-  const handleSaveRecipient = () => {
+  const handleSaveRecipient = async () => {
     if (
       !recipientData.completeAddress ||
       !recipientData.name ||
@@ -311,9 +321,27 @@ const CheckoutPage = () => {
       showToast("Please fill all required fields", "error");
       return;
     }
-    setSavedRecipient(recipientData);
+    const pincode = String(recipientData.pincode || "").trim();
+    if (!/^[1-9]\d{5}$/.test(pincode)) {
+      showToast("Enter the recipient's 6-digit pincode", "error");
+      return;
+    }
+    let location = null;
+    try {
+      location = await resolveAddressCoords(
+        [recipientData.completeAddress, recipientData.landmark, pincode].filter(Boolean).join(", "),
+      );
+    } catch {
+      location = null;
+    }
+    if (!location) {
+      showToast("Could not find this address on the map. Please check it.", "error");
+      return;
+    }
+    const recipient = { ...recipientData, pincode, location };
+    setSavedRecipient(recipient);
     setShowRecipientForm(false);
-    setJSON(RECIPIENT_STORAGE_KEY, recipientData);
+    setJSON(RECIPIENT_STORAGE_KEY, recipient);
     showToast("Recipient details saved!", "success");
   };
 
@@ -416,8 +444,9 @@ const CheckoutPage = () => {
         name: user?.name || currentAddress.name,
         address: rawText,
         city: "",
+        pincode: addr.pincode || "",
         phone: addr.phone || currentAddress.phone,
-        landmark: "",
+        landmark: addr.landmark || "",
         ...(pid ? { placeId: pid } : {}),
         ...(resolvedLoc ? { location: resolvedLoc } : {}),
       });
@@ -427,9 +456,7 @@ const CheckoutPage = () => {
           {
             name: rawText,
             time: currentLocation?.time || "12-15 mins",
-            city: currentLocation?.city,
-            state: currentLocation?.state,
-            pincode: currentLocation?.pincode,
+            ...deliveryLocationFields({ address: rawText, pincode: addr.pincode }),
             latitude: resolvedLoc.lat,
             longitude: resolvedLoc.lng,
           },
@@ -483,9 +510,7 @@ const CheckoutPage = () => {
             {
               name: resp.data?.result?.formattedAddress || query,
               time: currentLocation?.time || "12-15 mins",
-              city: currentLocation?.city,
-              state: currentLocation?.state,
-              pincode: currentLocation?.pincode,
+              ...deliveryLocationFields(editAddressForm),
               latitude: loc.lat,
               longitude: loc.lng,
             },
@@ -505,9 +530,7 @@ const CheckoutPage = () => {
         {
           name: formattedAddress || editAddressForm.address,
           time: currentLocation?.time || "12-15 mins",
-          city: editAddressForm.city || currentLocation?.city,
-          state: currentLocation?.state,
-          pincode: currentLocation?.pincode,
+          ...deliveryLocationFields({ ...editAddressForm, address: formattedAddress || editAddressForm.address }),
           latitude: location.lat,
           longitude: location.lng,
         },
@@ -534,6 +557,7 @@ const CheckoutPage = () => {
       setCurrentAddress((prev) => ({
         ...prev,
         address: liveLocation.name,
+        pincode: "",
         landmark: "",
         city: [liveLocation.city, liveLocation.state, liveLocation.pincode]
           .filter(Boolean)
@@ -547,10 +571,11 @@ const CheckoutPage = () => {
       return;
     }
 
-    if (currentLocation?.name) {
+    if (currentLocation?.name && !currentLocation.isDefault) {
       setCurrentAddress((prev) => ({
         ...prev,
         address: currentLocation.name,
+        pincode: "",
         landmark: "",
         city: [currentLocation.city, currentLocation.state, currentLocation.pincode]
           .filter(Boolean)
@@ -665,7 +690,8 @@ const CheckoutPage = () => {
     const parsed = getJSON(RECIPIENT_STORAGE_KEY, null);
     if (parsed && parsed.completeAddress && parsed.name && parsed.phone) {
       setRecipientData(parsed);
-      setSavedRecipient(parsed);
+      // Recipients saved without a pincode or map point must be saved again.
+      if (parsed.pincode && parsed.location) setSavedRecipient(parsed);
     }
 
     const fetchCoupons = async () => {
@@ -684,7 +710,7 @@ const CheckoutPage = () => {
 
   // Debounced checkoutPreview — fires 400 ms after last dependency change
   useEffect(() => {
-    if (!isAuthenticated || cart.length === 0) {
+    if (!isAuthenticated || cart.length === 0 || !buildAddressForOrder().address) {
       setPricingPreview(null);
       return;
     }
@@ -782,6 +808,10 @@ const CheckoutPage = () => {
     const orderAddress = buildAddressForOrder();
     if (!orderAddress?.address) {
       showToast("Please select a delivery address", "warning");
+      return;
+    }
+    if (!orderAddress.pincode) {
+      showToast("Please add the 6-digit pincode to your delivery address", "warning");
       return;
     }
     setIsPlacingOrder(true);
@@ -1035,7 +1065,7 @@ const CheckoutPage = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="font-black text-slate-800 text-sm sm:text-base tracking-tight">
-                          Delivery in {d.etaText}
+                          {d.etaText === "Same day" ? "Same day delivery" : `Delivery in ${d.etaText}`}
                         </h3>
                         {quick && (
                           <span className="flex h-2 w-2 relative">
@@ -1249,7 +1279,7 @@ const CheckoutPage = () => {
                         const finalAddress = place?.formatted_address || place?.name;
                         
                         if (place && finalAddress) {
-                          const newForm = { address: finalAddress };
+                          const newForm = { address: finalAddress, pincode: "" };
 
                           if (place.geometry && place.geometry.location) {
                             newForm.location = {
@@ -1269,6 +1299,7 @@ const CheckoutPage = () => {
                                 pincode = component.long_name;
                               }
                             }
+                            newForm.pincode = pincode;
                             if (city || pincode) {
                               newForm.city = [city, pincode].filter(Boolean).join(" - ");
                             }
@@ -1289,6 +1320,7 @@ const CheckoutPage = () => {
                         ...prev, 
                         address: e.target.value,
                         location: null,
+                        pincode: "",
                         placeId: null
                       }))}
                       className="h-10"
@@ -1303,6 +1335,7 @@ const CheckoutPage = () => {
                         ...prev, 
                         address: e.target.value,
                         location: null,
+                        pincode: "",
                         placeId: null
                     }))}
                     className="h-10"

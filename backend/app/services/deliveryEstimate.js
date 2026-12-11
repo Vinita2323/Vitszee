@@ -1,4 +1,5 @@
 import Seller from "../models/seller.js";
+import { isDelhiverySameDay } from "./codRoutingService.js";
 import { getDelhiveryLocalConfig } from "./delhiveryLocal/delhiveryLocalConfig.js";
 import { evaluateLocalEligibility } from "./delhiveryLocal/delhiveryLocalRouting.js";
 
@@ -51,6 +52,15 @@ export async function isQuickEligible({ seller, address, config = null } = {}) {
  * wording and units are always consistent.
  */
 export function deliveryDisplay(mode, estimatedTimeMins = null) {
+  if (mode === "quick" && isDelhiverySameDay()) {
+    return {
+      mode: "quick",
+      isQuick: true,
+      etaText: "Same day",
+      subtitle: "Delhivery same-day delivery",
+      badge: "Same day",
+    };
+  }
   if (mode === "quick") {
     return {
       mode: "quick",
