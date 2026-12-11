@@ -141,7 +141,7 @@ export const getCustomerProfile = async (req, res) => {
 ================================ */
 export const updateCustomerProfile = async (req, res) => {
     try {
-        const { name, email, addresses, dob } = req.body;
+        const { name, email, addresses, dob, avatar } = req.body;
 
         const customer = await Customer.findById(req.user.id);
         if (!customer) {
@@ -152,6 +152,13 @@ export const updateCustomerProfile = async (req, res) => {
         if (email) customer.email = email;
         if (addresses) customer.addresses = addresses;
         if (dob) customer.dob = dob;
+        // An empty string removes the photo; anything else must be an uploaded https URL.
+        if (avatar !== undefined) {
+            if (avatar !== "" && !/^https:\/\//.test(String(avatar))) {
+                return handleResponse(res, 400, "Invalid profile photo URL");
+            }
+            customer.avatar = avatar;
+        }
 
         await customer.save();
 
