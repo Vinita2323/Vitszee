@@ -253,26 +253,25 @@ const LiveTrackingMap = memo(({
   // or the live map here is simply wrong — it promised a rider that is never coming.
   if (mode === "courier" && norm !== "delivered") {
     return (
-      <div className="relative w-full min-h-[260px] bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden rounded-b-[2rem] flex flex-col items-center justify-center gap-3 px-6 py-10 border-b border-slate-200">
-        <motion.div
-          animate={{ x: [-6, 6, -6] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="h-16 w-16 bg-slate-700 rounded-full flex items-center justify-center shadow-lg">
-          <Truck size={30} className="text-white" />
-        </motion.div>
-        <h3 className="text-lg font-black text-gray-800 text-center">
-          Shipped by courier
-        </h3>
-        <p className="text-sm text-gray-500 text-center max-w-sm font-medium">
-          This order travels by Delhivery courier, so there is no live rider to follow.
-          It usually arrives in <span className="font-bold text-gray-700">3-5 days</span>.
-        </p>
+      <div className="w-full bg-gradient-to-r from-[#DCEAFF] to-[#F2F7FF] p-3">
+        <div className="flex items-center gap-3">
+          <motion.div
+            animate={{ x: [-3, 3, -3] }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            className="h-12 w-12 shrink-0 bg-primary rounded-full flex items-center justify-center shadow-md">
+            <Truck size={22} className="text-white" />
+          </motion.div>
+          <div className="min-w-0">
+            <h3 className="text-[14px] font-bold text-slate-900">Shipped by courier</h3>
+            <p className="text-[12px] leading-snug text-slate-600">
+              Delhivery courier, usually arrives in <span className="font-bold">3-5 days</span>. There is no live rider to follow.
+            </p>
+          </div>
+        </div>
         {awbNumber ? (
-          <div className="bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200 flex items-center gap-2">
-            <PackageCheck size={14} className="text-slate-500" />
-            <span className="text-xs font-bold text-gray-600 tracking-wider">
-              AWB {awbNumber}
-            </span>
+          <div className="mt-2.5 bg-white px-3 py-1.5 rounded-full flex items-center justify-center gap-2">
+            <PackageCheck size={14} className="text-primary" />
+            <span className="text-[11px] font-bold text-slate-600 tracking-wider">AWB {awbNumber}</span>
           </div>
         ) : null}
       </div>
@@ -281,7 +280,7 @@ const LiveTrackingMap = memo(({
 
   if (norm === "seller_pending") {
     return (
-      <div className="relative w-full min-h-[260px] bg-gradient-to-br from-[#f0faf4] to-[#e8f5e9] overflow-hidden rounded-b-[2rem] flex flex-col items-center justify-center gap-3 px-6 py-10 border-b border-brand-100">
+      <div className="relative w-full min-h-[260px] bg-gradient-to-br from-[#F6F9FF] to-[#EAF2FF] overflow-hidden rounded-b-[2rem] flex flex-col items-center justify-center gap-3 px-6 py-10 border-b border-brand-100">
         <motion.div
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ duration: 2, repeat: Infinity }}
@@ -302,7 +301,7 @@ const LiveTrackingMap = memo(({
   // ─── SEARCHING STATE ───────────────────────────────────────────────────
   if (isSearching) {
     return (
-      <div className="relative w-full h-[320px] bg-gradient-to-br from-[#f0faf4] to-[#e8f5e9] overflow-hidden rounded-b-[2rem] flex flex-col items-center justify-center gap-4">
+      <div className="relative w-full h-[320px] bg-gradient-to-br from-[#F6F9FF] to-[#EAF2FF] overflow-hidden rounded-b-[2rem] flex flex-col items-center justify-center gap-4">
         {/* Animated radar rings */}
         {[1, 2, 3].map((i) => (
           <motion.div

@@ -33,7 +33,7 @@ const MiniCart = () => {
                 <div
                     key="mini-cart-wrapper"
                     id="mini-cart-target"
-                    className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] md:bottom-[calc(6rem-20px)] left-0 right-0 flex justify-center z-[55] pointer-events-none px-4"
+                    className={cn("fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] md:bottom-[calc(6rem-20px)] left-0 right-0 flex justify-center z-[55] pointer-events-none px-4", ["/", "/categories"].includes(path) && "max-md:hidden")}
                 >
 
                     <motion.div

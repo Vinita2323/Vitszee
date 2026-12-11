@@ -48,7 +48,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
       {/* Header */}
       <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#1A4516] flex items-center justify-center font-bold">
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[var(--home-accent,#0F4FBD)] flex items-center justify-center font-bold">
             <MapPin size={17} />
           </div>
           <div>
@@ -63,7 +63,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
         <button
           type="button"
           onClick={onToggleRecipientForm}
-          className="text-xs font-bold text-[#1A4516] hover:text-emerald-700 hover:underline flex items-center gap-1 transition-colors">
+          className="text-xs font-bold text-[var(--home-accent,#0F4FBD)] hover:text-emerald-700 hover:underline flex items-center gap-1 transition-colors">
           <UserPlus size={14} />
           <span>{showRecipientForm ? "Close" : savedRecipient ? "Change Details" : "Ordering for someone else?"}</span>
         </button>
@@ -73,7 +73,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
       {savedRecipient && !showRecipientForm && (
         <div className="mb-4 p-3.5 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-start justify-between">
           <div className="flex gap-3">
-            <div className="h-9 w-9 rounded-xl bg-emerald-100/80 flex items-center justify-center text-[#1A4516] shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-emerald-100/80 flex items-center justify-center text-[var(--home-accent,#0F4FBD)] shrink-0">
               <Contact2 size={18} />
             </div>
             <div>
@@ -83,7 +83,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
                   Recipient
                 </span>
               </div>
-              <p className="text-xs text-[#1A4516] font-bold mt-0.5">{savedRecipient.phone}</p>
+              <p className="text-xs text-[var(--home-accent,#0F4FBD)] font-bold mt-0.5">{savedRecipient.phone}</p>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                 {savedRecipient.completeAddress}
                 {savedRecipient.landmark && `, ${savedRecipient.landmark}`}
@@ -120,7 +120,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
                     onChange={(e) =>
                       onRecipientDataChange({ ...recipientData, completeAddress: e.target.value })
                     }
-                    className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[#1A4516] focus:border-[#1A4516] text-sm"
+                    className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[var(--home-accent,#0F4FBD)] focus:border-[var(--home-accent,#0F4FBD)] text-sm"
                   />
                   <Input
                     placeholder="Landmark (e.g. Near City Hospital) - optional"
@@ -128,7 +128,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
                     onChange={(e) =>
                       onRecipientDataChange({ ...recipientData, landmark: e.target.value })
                     }
-                    className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[#1A4516] focus:border-[#1A4516] text-sm"
+                    className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[var(--home-accent,#0F4FBD)] focus:border-[var(--home-accent,#0F4FBD)] text-sm"
                   />
                   <Input
                     placeholder="6-digit pincode*"
@@ -136,7 +136,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
                     onChange={(e) =>
                       onRecipientDataChange({ ...recipientData, pincode: e.target.value })
                     }
-                    className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[#1A4516] focus:border-[#1A4516] text-sm"
+                    className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[var(--home-accent,#0F4FBD)] focus:border-[var(--home-accent,#0F4FBD)] text-sm"
                   />
                 </div>
               </div>
@@ -155,7 +155,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
                     onChange={(e) =>
                       onRecipientDataChange({ ...recipientData, name: e.target.value })
                     }
-                    className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[#1A4516] focus:border-[#1A4516] text-sm"
+                    className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[var(--home-accent,#0F4FBD)] focus:border-[var(--home-accent,#0F4FBD)] text-sm"
                   />
                   <div className="relative">
                     <Input
@@ -164,7 +164,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
                       onChange={(e) =>
                         onRecipientDataChange({ ...recipientData, phone: e.target.value })
                       }
-                      className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[#1A4516] focus:border-[#1A4516] text-sm pr-10"
+                      className="h-11 rounded-xl bg-white border-slate-200 focus:ring-[var(--home-accent,#0F4FBD)] focus:border-[var(--home-accent,#0F4FBD)] text-sm pr-10"
                     />
                     <Contact2
                       size={18}
@@ -176,7 +176,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
 
               <Button
                 onClick={onSaveRecipient}
-                className="w-full h-11 bg-[#1A4516] hover:bg-[#143d11] text-white font-bold rounded-xl shadow-sm">
+                className="w-full h-11 bg-[var(--home-accent,#0F4FBD)] hover:bg-[var(--home-accent-3,#0F4FBD)] text-white font-bold rounded-xl shadow-sm">
                 Save Recipient Details
               </Button>
             </div>
@@ -185,10 +185,10 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
       </AnimatePresence>
 
       {/* Active Address Card */}
-      <div className="border-2 rounded-2xl p-4 mb-3 transition-all border-[#1A4516]/40 bg-[#F5FBF5]/70 shadow-sm">
+      <div className="border-2 rounded-2xl p-4 mb-3 transition-all border-[var(--home-accent,#0F4FBD)]/40 bg-[var(--home-tint-soft,#F6F9FF)]/70 shadow-sm">
         <div className="flex items-start gap-3">
           <div className="mt-0.5">
-            <div className="h-6 w-6 rounded-full bg-[#1A4516] flex items-center justify-center shadow-sm shrink-0">
+            <div className="h-6 w-6 rounded-full bg-[var(--home-accent,#0F4FBD)] flex items-center justify-center shadow-sm shrink-0">
               <Check size={14} className="text-white stroke-[3]" />
             </div>
           </div>
@@ -210,7 +210,7 @@ const CheckoutAddressSection = React.memo(function CheckoutAddressSection({
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onSelectAddress(); }}
-                  className="text-[#1A4516] text-xs font-bold hover:bg-emerald-100 bg-white border border-[#1A4516]/30 px-2.5 py-1 rounded-lg transition-colors">
+                  className="text-[var(--home-accent,#0F4FBD)] text-xs font-bold hover:bg-emerald-100 bg-white border border-[var(--home-accent,#0F4FBD)]/30 px-2.5 py-1 rounded-lg transition-colors">
                   Change
                 </button>
               </div>

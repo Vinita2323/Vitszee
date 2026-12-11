@@ -40,8 +40,8 @@ const CheckoutPricingBreakdown = React.memo(function CheckoutPricingBreakdown({
       <motion.div className="bg-gradient-to-r from-emerald-50/70 via-teal-50/40 to-emerald-50/70 rounded-2xl p-4 border border-emerald-100/80 shadow-sm">
         <div className="flex items-center justify-between mb-1.5">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-emerald-100/80 text-[#1A4516] flex items-center justify-center">
-              <Heart size={15} className="fill-[#1A4516] text-[#1A4516]" />
+            <div className="w-7 h-7 rounded-lg bg-emerald-100/80 text-[var(--home-accent,#0F4FBD)] flex items-center justify-center">
+              <Heart size={15} className="fill-[var(--home-accent,#0F4FBD)] text-[var(--home-accent,#0F4FBD)]" />
             </div>
             <h3 className="font-black text-slate-800 text-sm tracking-tight">Tip your delivery partner</h3>
           </div>
@@ -59,7 +59,7 @@ const CheckoutPricingBreakdown = React.memo(function CheckoutPricingBreakdown({
                 onClick={() => onSelectTip(tip.value)}
                 className={`py-2 px-1 rounded-xl border font-bold text-xs sm:text-sm transition-all active:scale-95 ${
                   isSelected
-                    ? "border-[#1A4516] bg-[#1A4516] text-white shadow-sm"
+                    ? "border-[var(--home-accent,#0F4FBD)] bg-[var(--home-accent,#0F4FBD)] text-white shadow-sm"
                     : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/30"
                 }`}>
                 {tip.label}
@@ -72,7 +72,7 @@ const CheckoutPricingBreakdown = React.memo(function CheckoutPricingBreakdown({
       {/* Bill Details */}
       <motion.div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div className="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100">
-          <div className="h-9 w-9 rounded-xl bg-[#F5FBF5] flex items-center justify-center text-[#1A4516]">
+          <div className="h-9 w-9 rounded-xl bg-[var(--home-tint-soft,#F6F9FF)] flex items-center justify-center text-[var(--home-accent,#0F4FBD)]">
             <Clipboard size={18} />
           </div>
           <div>
@@ -111,12 +111,12 @@ const CheckoutPricingBreakdown = React.memo(function CheckoutPricingBreakdown({
             <motion.div
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex justify-between items-center px-3 py-2 bg-[#F5FBF5] rounded-xl border border-[#1A4516]/10">
-              <span className="text-[#1A4516] font-black text-xs flex items-center gap-2 uppercase tracking-wider">
+              className="flex justify-between items-center px-3 py-2 bg-[var(--home-tint-soft,#F6F9FF)] rounded-xl border border-[var(--home-accent,#0F4FBD)]/10">
+              <span className="text-[var(--home-accent,#0F4FBD)] font-black text-xs flex items-center gap-2 uppercase tracking-wider">
                 <Tag size={14} />
                 Coupon Reserved
               </span>
-              <span className="font-black text-[#1A4516]">-₹{discountAmount}</span>
+              <span className="font-black text-[var(--home-accent,#0F4FBD)]">-₹{discountAmount}</span>
             </motion.div>
           )}
 
@@ -134,12 +134,12 @@ const CheckoutPricingBreakdown = React.memo(function CheckoutPricingBreakdown({
             <motion.div
               initial={{ opacity: 0, x: -5 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex justify-between items-center px-3 py-2 bg-[#F5FBF5] rounded-xl border border-[#1A4516]/10 mb-2">
-              <span className="text-[#1A4516] font-black text-[11px] flex items-center gap-2 uppercase tracking-tight">
+              className="flex justify-between items-center px-3 py-2 bg-[var(--home-tint-soft,#F6F9FF)] rounded-xl border border-[var(--home-accent,#0F4FBD)]/10 mb-2">
+              <span className="text-[var(--home-accent,#0F4FBD)] font-black text-[11px] flex items-center gap-2 uppercase tracking-tight">
                 <Wallet size={14} />
                 Wallet Applied
               </span>
-              <span className="font-black text-[#1A4516]">-₹{walletAmountToUse}</span>
+              <span className="font-black text-[var(--home-accent,#0F4FBD)]">-₹{walletAmountToUse}</span>
             </motion.div>
           )}
 
@@ -153,7 +153,7 @@ const CheckoutPricingBreakdown = React.memo(function CheckoutPricingBreakdown({
                   {previewError ? "Cannot Place Order" : (finalAmountToPay === 0 ? "Paid via Wallet" : "Safe & Secure Payment")}
                 </span>
               </div>
-              <span className={`font-[1000] text-3xl tracking-tighter italic ${previewError ? "text-red-500" : "text-[#1A4516]"}`}>
+              <span className={`font-[1000] text-3xl tracking-tighter italic ${previewError ? "text-red-500" : "text-[var(--home-accent,#0F4FBD)]"}`}>
                 {isPreviewLoading ? "Calculating..." : (previewError ? "N/A" : `₹${Math.ceil(finalAmountToPay)}`)}
               </span>
             </div>

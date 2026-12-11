@@ -282,7 +282,7 @@ const MapPicker = ({
               size="sm"
               onClick={handleConfirm}
               disabled={!marker || isGeocoding}
-              className="h-8 text-xs bg-[#1A4516] hover:bg-[#0a3000] text-white flex items-center gap-1.5 px-4"
+              className="h-8 text-xs bg-[var(--home-accent,#1A4516)] hover:bg-[var(--home-accent-3,#0a3000)] text-white flex items-center gap-1.5 px-4"
             >
               {isGeocoding ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -326,7 +326,7 @@ const MapPicker = ({
             size="icon"
             onClick={handleCurrentLocation}
             title="Use current GPS location"
-            className="h-9 w-9 shrink-0 text-[#1A4516] border-[#1A4516]/30 hover:bg-[#F5FBF5]"
+            className="h-9 w-9 shrink-0 text-[var(--home-accent,#1A4516)] border-[var(--home-accent,#1A4516)]/30 hover:bg-[var(--home-tint-soft,#F5FBF5)]"
           >
             <Navigation className="w-4 h-4" />
           </Button>
@@ -336,7 +336,7 @@ const MapPicker = ({
         <div className="rounded-xl overflow-hidden border border-slate-200 shadow-inner relative">
           {!isLoaded ? (
             <div className="h-[320px] flex items-center justify-center bg-slate-50">
-              <Loader2 className="w-7 h-7 animate-spin text-[#1A4516]" />
+              <Loader2 className="w-7 h-7 animate-spin text-[var(--home-accent,#1A4516)]" />
             </div>
           ) : (
             <GoogleMap
@@ -370,10 +370,10 @@ const MapPicker = ({
           <div className="p-2.5 bg-[#F8FAFC] rounded-xl border border-slate-200/80 space-y-1 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-700 flex items-center gap-1 text-[11px] uppercase tracking-wide">
-                <MapPin size={13} className="text-[#1A4516]" /> Detected Address
+                <MapPin size={13} className="text-[var(--home-accent,#1A4516)]" /> Detected Address
               </span>
               {isGeocoding && (
-                <span className="text-[10px] text-[#1A4516] font-semibold animate-pulse">
+                <span className="text-[10px] text-[var(--home-accent,#1A4516)] font-semibold animate-pulse">
                   Detecting details...
                 </span>
               )}

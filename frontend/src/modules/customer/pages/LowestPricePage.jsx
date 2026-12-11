@@ -121,18 +121,18 @@ const LowestPricePage = () => {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#E6F3E6] via-[#EDF7ED] to-[#F5FBF5] p-6 md:p-10 border border-[#1A4516]/10 shadow-sm"
+          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#EAF2FF] via-[#EAF2FF] to-[#F6F9FF] p-6 md:p-10 border border-[#0F4FBD]/10 shadow-sm"
         >
-          <div className="absolute -top-12 -right-12 h-56 w-56 bg-[#1A4516]/10 rounded-full blur-3xl" />
+          <div className="absolute -top-12 -right-12 h-56 w-56 bg-[#0F4FBD]/10 rounded-full blur-3xl" />
           <div className="relative z-10 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1A4516]/10 text-[#1A4516] text-xs font-black uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0F4FBD]/10 text-[#0F4FBD] text-xs font-black uppercase tracking-wider mb-3">
               <Tag size={13} />
               {subtitle}
             </div>
-            <h1 className="text-3xl md:text-5xl font-black text-[#132018] tracking-tight uppercase leading-tight mb-2">
+            <h1 className="text-3xl md:text-5xl font-black text-[#0F1E3D] tracking-tight uppercase leading-tight mb-2">
               {title}
             </h1>
-            <p className="text-sm md:text-base font-medium text-[#1A4516]/80">
+            <p className="text-sm md:text-base font-medium text-[#0F4FBD]/80">
               Discover top-rated groceries and household essentials at guaranteed lowest prices.
             </p>
           </div>

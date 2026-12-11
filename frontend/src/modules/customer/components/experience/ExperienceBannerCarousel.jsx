@@ -180,7 +180,7 @@ const ExperienceBannerCarousel = ({ section, items, fullWidth = false, slideGap 
               onClick={() => setActiveIndex(i)}
               className={cn(
                 "h-1.5 rounded-full transition-all duration-300",
-                activeIndex === i ? "w-6 bg-[#1A4516]" : "w-1.5 bg-slate-300 hover:bg-slate-400"
+                activeIndex === i ? "w-6 bg-[var(--home-accent,#0F4FBD)]" : "w-1.5 bg-slate-300 hover:bg-slate-400"
               )}
               aria-label={`Go to slide ${i + 1}`}
             />

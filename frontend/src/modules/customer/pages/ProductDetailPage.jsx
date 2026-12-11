@@ -342,7 +342,7 @@ const ProductDetailPage = () => {
                                         onClick={() => setActiveImage(img)}
                                         className={cn(
                                             "h-14 w-14 shrink-0 overflow-hidden rounded-xl border bg-slate-50 md:h-16 md:w-16",
-                                            activeImage === img ? "border-[#1A4516]" : "border-slate-200"
+                                            activeImage === img ? "border-[#0F4FBD]" : "border-slate-200"
                                         )}
                                     >
                                         <img src={applyCloudinaryTransform(img, "f_auto,q_auto,w_120")} alt="" className="h-full w-full object-contain p-1" />
@@ -350,7 +350,7 @@ const ProductDetailPage = () => {
                                 ))}
                             </div>
                         )}
-                        <div className="relative min-h-[320px] flex-1 overflow-hidden rounded-2xl bg-[#f4f6f3] md:min-h-[480px]">
+                        <div className="relative min-h-[320px] flex-1 overflow-hidden rounded-2xl bg-[#F6F9FF] md:min-h-[480px]">
                             <img
                                 src={applyCloudinaryTransform(activeImage, "f_auto,q_auto,w_900")}
                                 alt={product.name}
@@ -375,7 +375,7 @@ const ProductDetailPage = () => {
 
                 <div className="px-4 md:px-0">
                     {product.brand && (
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1A4516]">{product.brand}</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0F4FBD]">{product.brand}</p>
                     )}
                     <h1 className="mt-1 text-[26px] font-semibold leading-tight text-slate-900">{product.name}</h1>
                     {(selectedVariant?.name || product.weight) && (
@@ -436,7 +436,7 @@ const ProductDetailPage = () => {
                                         className={cn(
                                             "rounded-full border px-4 py-2 text-sm",
                                             index === selectedVariantIndex
-                                                ? "border-[#1A4516] bg-[#1A4516] text-white"
+                                                ? "border-[#0F4FBD] bg-[#0F4FBD] text-white"
                                                 : "border-slate-200 bg-white text-slate-700"
                                         )}
                                     >
@@ -486,7 +486,7 @@ const ProductDetailPage = () => {
                             type="button"
                             onClick={addCurrentProduct}
                             disabled={unavailable || outOfStock}
-                            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-2 border-[#1A4516] text-sm font-semibold text-[#1A4516] disabled:opacity-40"
+                            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-2 border-[#0F4FBD] text-sm font-semibold text-[#0F4FBD] disabled:opacity-40"
                         >
                             <ShoppingCart size={16} /> Add to Cart
                         </button>
@@ -494,7 +494,7 @@ const ProductDetailPage = () => {
                             type="button"
                             onClick={buyNow}
                             disabled={unavailable || outOfStock}
-                            className="h-12 flex-1 rounded-full bg-[#1A4516] text-sm font-semibold text-white disabled:opacity-40"
+                            className="h-12 flex-1 rounded-full bg-[#0F4FBD] text-sm font-semibold text-white disabled:opacity-40"
                         >
                             {outOfStock ? "Out of stock" : "Buy Now"}
                         </button>
@@ -503,7 +503,7 @@ const ProductDetailPage = () => {
                     <div className="mt-6">
                         <p className={cn("text-sm leading-6 text-slate-600", !showFullDescription && "line-clamp-4")}>{summary}</p>
                         {paragraphs.length > 1 && (
-                            <button type="button" onClick={() => setShowFullDescription((open) => !open)} className="mt-2 text-sm font-semibold text-[#1A4516]">
+                            <button type="button" onClick={() => setShowFullDescription((open) => !open)} className="mt-2 text-sm font-semibold text-[#0F4FBD]">
                                 {showFullDescription ? "Show less" : "Read more"}
                             </button>
                         )}
@@ -541,7 +541,7 @@ const ProductDetailPage = () => {
                                     placeholder="What did you like or dislike?"
                                     className="min-h-[100px] w-full rounded-xl bg-slate-50 p-3 text-sm outline-none"
                                 />
-                                <Button type="submit" disabled={isSubmittingReview} className="h-11 w-full rounded-xl bg-[#1A4516] text-white">
+                                <Button type="submit" disabled={isSubmittingReview} className="h-11 w-full rounded-xl bg-[#0F4FBD] text-white">
                                     {isSubmittingReview ? "Submitting..." : "Post Review"}
                                 </Button>
                             </form>
@@ -553,13 +553,13 @@ const ProductDetailPage = () => {
                     <div>
                         <div className="mb-4 flex items-center justify-between">
                             <h3 className="text-lg font-semibold">Customer Reviews</h3>
-                            <span className="inline-flex items-center gap-1 text-sm text-[#1A4516]">
+                            <span className="inline-flex items-center gap-1 text-sm text-[#0F4FBD]">
                                 <MessageSquare size={16} /> {reviews.length}
                             </span>
                         </div>
                         {reviewLoading ? (
                             <div className="flex justify-center py-10">
-                                <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#1A4516] border-t-transparent" />
+                                <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#0F4FBD] border-t-transparent" />
                             </div>
                         ) : reviews.length > 0 ? (
                             <div className="space-y-3">

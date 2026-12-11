@@ -104,7 +104,7 @@ const Header = () => {
                 {/* Main Header Capsule */}
                 <div className="flex h-16 items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)] md:gap-4 md:px-5">
                     <Link to="/" className="shrink-0">
-                        <span className="text-xl font-semibold tracking-tight md:text-[22px]" style={{ color: settings?.primaryColor || 'var(--primary)' }}>{settings?.appName || 'App'}</span>
+                        <span className="text-xl font-semibold tracking-tight md:text-[22px]" style={{ color: 'var(--primary)' }}>{settings?.appName || 'App'}</span>
                     </Link>
 
                     <button

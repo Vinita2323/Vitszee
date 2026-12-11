@@ -133,7 +133,7 @@ const CategoryProductsPage = () => {
         : category?.name || sidebarCategories.find(c => c.id === activeCatId)?.name || 'Category';
 
     return (
-        <div className="flex flex-col bg-[#F8FAF8] w-full font-sans md:min-h-screen max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] max-md:z-20 max-md:overflow-hidden">
+        <div className="flex flex-col bg-[#F6F9FF] w-full font-sans md:min-h-screen max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] max-md:z-20 max-md:overflow-hidden">
             {/* Top Compact Header */}
             <header className={cn(
                 "shrink-0 sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 px-3 md:px-6 py-2.5 flex items-center justify-between gap-3 shadow-xs",
@@ -235,7 +235,7 @@ const CategoryProductsPage = () => {
                 </aside>
 
                 {/* Right Product Grid Column */}
-                <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F8FAF8] max-md:overflow-y-auto max-md:overscroll-y-contain max-md:touch-pan-y">
+                <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F6F9FF] max-md:overflow-y-auto max-md:overscroll-y-contain max-md:touch-pan-y">
                     {/* Mobile Search Bar (hidden on md+) */}
                     <div className="md:hidden px-3 py-2 bg-white border-b border-slate-100">
                         <div className="relative flex items-center">
@@ -298,7 +298,7 @@ const CategoryProductsPage = () => {
                                         setActiveCatId('all');
                                         setSearchQuery('');
                                     }}
-                                    className="bg-[#1A4516] hover:bg-[#0a3000] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-all shadow-xs"
+                                    className="bg-[#0F4FBD] hover:bg-[#0F4FBD] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-all shadow-xs"
                                 >
                                     Browse All Categories
                                 </button>

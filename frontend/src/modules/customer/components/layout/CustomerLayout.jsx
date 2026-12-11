@@ -8,6 +8,7 @@ import MobileFooterMessage from './MobileFooterMessage';
 import { useProductDetail } from '../../context/ProductDetailContext';
 import { cn } from '@/lib/utils';
 import { useLocation } from 'react-router-dom';
+import { useBlueTheme } from '../../utils/useBlueTheme';
 import { useAuth } from '@core/context/AuthContext';
 import { onReturnPickupOtp, onReturnDropOtp, onNotificationNew } from '@core/services/orderSocket';
 import { toast } from 'sonner';
@@ -15,6 +16,7 @@ import { ShieldCheck, Package } from 'lucide-react';
 import { playNotificationSound } from '@/lib/soundUtils';
 
 const CustomerLayout = ({ children, showHeader: showHeaderProp, fullHeight = false, showCart: showCartProp, showBottomNav: showBottomNavProp }) => {
+    useBlueTheme();
     const location = useLocation();
     const { isOpen: isProductDetailOpen } = useProductDetail();
     const { user, token } = useAuth();

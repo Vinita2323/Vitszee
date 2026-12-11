@@ -642,7 +642,7 @@ const LocationDrawer = ({ isOpen, onClose }) => {
                 <div className="absolute left-3 top-1/2 -translate-y-1/2">
                   <Search
                     size={16}
-                    className="text-slate-400 group-focus-within:text-[#1A4516] transition-colors"
+                    className="text-slate-400 group-focus-within:text-[#0F4FBD] transition-colors"
                   />
                 </div>
                 <input
@@ -657,7 +657,7 @@ const LocationDrawer = ({ isOpen, onClose }) => {
                   onBlur={() => {
                     window.setTimeout(() => setIsSearchFocused(false), 120);
                   }}
-                  className="w-full bg-white border border-slate-200/90 rounded-xl py-2 pl-9 pr-3 text-xs font-medium placeholder:text-slate-400 shadow-2xs focus:ring-2 focus:ring-[#1A4516]/20 focus:border-[#1A4516] transition-all outline-none"
+                  className="w-full bg-white border border-slate-200/90 rounded-xl py-2 pl-9 pr-3 text-xs font-medium placeholder:text-slate-400 shadow-2xs focus:ring-2 focus:ring-[#0F4FBD]/20 focus:border-[#0F4FBD] transition-all outline-none"
                 />
               </div>
               <p className="text-[10px] font-medium text-slate-400 px-1 -mt-1">
@@ -685,7 +685,7 @@ const LocationDrawer = ({ isOpen, onClose }) => {
                       <div className="flex items-start gap-2.5">
                         <MapPin
                           size={14}
-                          className="text-[#1A4516] mt-0.5 shrink-0"
+                          className="text-[#0F4FBD] mt-0.5 shrink-0"
                         />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-800 truncate">
@@ -723,15 +723,15 @@ const LocationDrawer = ({ isOpen, onClose }) => {
                 data-lenis-prevent
                 data-lenis-prevent-touch
                 onClick={handleSelectCurrentLocation}
-                className="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-200/80 hover:bg-[#F5FBF5] hover:border-[#1A4516]/40 transition-colors group text-left shadow-2xs w-full">
-                <div className="h-7 w-7 rounded-lg bg-[#F5FBF5] text-[#1A4516] flex items-center justify-center shrink-0 border border-[#1A4516]/10">
+                className="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-200/80 hover:bg-[#F6F9FF] hover:border-[#0F4FBD]/40 transition-colors group text-left shadow-2xs w-full">
+                <div className="h-7 w-7 rounded-lg bg-[#F6F9FF] text-[#0F4FBD] flex items-center justify-center shrink-0 border border-[#0F4FBD]/10">
                   <MapPin
                     size={15}
                     className="group-hover:scale-110 transition-transform"
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-[#1A4516] text-xs leading-none">
+                  <h3 className="font-bold text-[#0F4FBD] text-xs leading-none">
                     {isFetchingLocation
                       ? "Detecting..."
                       : "Use current location"}
@@ -746,15 +746,15 @@ const LocationDrawer = ({ isOpen, onClose }) => {
               {/* Add Address */}
               <button
                 onClick={handleAddAddress}
-                className="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-200/80 hover:bg-[#F5FBF5] hover:border-[#1A4516]/40 transition-colors group text-left shadow-2xs">
-                <div className="h-7 w-7 rounded-lg bg-[#F5FBF5] text-[#1A4516] flex items-center justify-center shrink-0 border border-[#1A4516]/10">
+                className="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-200/80 hover:bg-[#F6F9FF] hover:border-[#0F4FBD]/40 transition-colors group text-left shadow-2xs">
+                <div className="h-7 w-7 rounded-lg bg-[#F6F9FF] text-[#0F4FBD] flex items-center justify-center shrink-0 border border-[#0F4FBD]/10">
                   <Plus
                     size={15}
                     className="group-hover:rotate-90 transition-transform"
                   />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-[#1A4516] text-xs">
+                  <h3 className="font-bold text-[#0F4FBD] text-xs">
                     Add new address
                   </h3>
                 </div>
@@ -773,7 +773,7 @@ const LocationDrawer = ({ isOpen, onClose }) => {
                       <div
                         key={addr.id}
                         onClick={() => handleSelectAddress(addr)}
-                        className="bg-white p-2.5 rounded-xl shadow-2xs border border-slate-200/80 relative overflow-hidden group cursor-pointer hover:border-[#1A4516]/40 hover:shadow-xs transition-all">
+                        className="bg-white p-2.5 rounded-xl shadow-2xs border border-slate-200/80 relative overflow-hidden group cursor-pointer hover:border-[#0F4FBD]/40 hover:shadow-xs transition-all">
                         <div className="flex items-start gap-2.5">
                           <div className="h-7 w-7 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 mt-0.5 border border-amber-100">
                             {addr.label === "Home" ? (
@@ -816,7 +816,7 @@ const LocationDrawer = ({ isOpen, onClose }) => {
                         {/* Selection Glow */}
                         {(addr.address === currentLocation.name ||
                           addr.isCurrent) && (
-                          <div className="absolute top-0 right-0 h-0.5 w-16 bg-gradient-to-l from-[#1A4516] to-transparent opacity-60" />
+                          <div className="absolute top-0 right-0 h-0.5 w-16 bg-gradient-to-l from-[#0F4FBD] to-transparent opacity-60" />
                         )}
                       </div>
                     ))}

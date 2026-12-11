@@ -27,7 +27,7 @@ const CheckoutCartSummary = React.memo(function CheckoutCartSummary({
       {/* Header */}
       <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#1A4516] flex items-center justify-center font-bold">
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[var(--home-accent,#0F4FBD)] flex items-center justify-center font-bold">
             <ShoppingBag size={17} />
           </div>
           <div>
@@ -41,7 +41,7 @@ const CheckoutCartSummary = React.memo(function CheckoutCartSummary({
         </div>
         <Link
           to="/"
-          className="text-xs font-bold text-[#1A4516] hover:text-emerald-700 hover:underline flex items-center gap-1 transition-colors">
+          className="text-xs font-bold text-[var(--home-accent,#0F4FBD)] hover:text-emerald-700 hover:underline flex items-center gap-1 transition-colors">
           + Add More Items
         </Link>
       </div>
@@ -118,13 +118,13 @@ const CheckoutCartSummary = React.memo(function CheckoutCartSummary({
                     <button
                       type="button"
                       onClick={() => onMoveToWishlist(item)}
-                      className="hidden xs:flex sm:flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#1A4516] transition-colors py-1 px-1.5 rounded-lg hover:bg-slate-50">
-                      <Heart size={13} className="text-slate-400 hover:text-[#1A4516]" />
+                      className="hidden xs:flex sm:flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[var(--home-accent,#0F4FBD)] transition-colors py-1 px-1.5 rounded-lg hover:bg-slate-50">
+                      <Heart size={13} className="text-slate-400 hover:text-[var(--home-accent,#0F4FBD)]" />
                       <span>Wishlist</span>
                     </button>
 
                     {/* Quantity Stepper */}
-                    <div className="flex items-center bg-[#1A4516] text-white rounded-lg shadow-sm overflow-hidden">
+                    <div className="flex items-center bg-[var(--home-accent,#0F4FBD)] text-white rounded-lg shadow-sm overflow-hidden">
                       <button
                         type="button"
                         onClick={() =>
@@ -159,7 +159,7 @@ const CheckoutCartSummary = React.memo(function CheckoutCartSummary({
                   <button
                     type="button"
                     onClick={() => onMoveToWishlist(item)}
-                    className="text-[11px] font-medium text-slate-500 hover:text-[#1A4516] underline">
+                    className="text-[11px] font-medium text-slate-500 hover:text-[var(--home-accent,#0F4FBD)] underline">
                     Move to wishlist
                   </button>
                 </div>

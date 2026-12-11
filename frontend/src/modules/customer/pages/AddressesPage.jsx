@@ -512,18 +512,18 @@ const AddressesPage = () => {
                 <div className="flex items-center gap-2.5">
                     <button
                         onClick={() => navigate(-1)}
-                        className="flex items-center justify-center p-1 -ml-1 text-slate-700 hover:text-[#1A4516] transition-colors"
+                        className="flex items-center justify-center p-1 -ml-1 text-slate-700 hover:text-[#0F4FBD] transition-colors"
                     >
-                        <ChevronLeft size={22} className="text-[#1A4516]" />
+                        <ChevronLeft size={22} className="text-[#0F4FBD]" />
                     </button>
                     <div>
-                        <h1 className="text-[16px] font-bold text-[#1A4516] tracking-tight leading-none">Saved Addresses</h1>
+                        <h1 className="text-[16px] font-bold text-[#0F4FBD] tracking-tight leading-none">Saved Addresses</h1>
                         <p className="text-[11px] text-slate-400 font-medium mt-0.5">{addresses.length} {addresses.length === 1 ? 'address' : 'addresses'} saved</p>
                     </div>
                 </div>
                 <button
                     onClick={openAddModal}
-                    className="flex items-center gap-1 bg-[#F5FBF5] text-[#1A4516] hover:bg-[#e6f4e6] px-3 py-1.5 rounded-full text-xs font-bold border border-[#1A4516]/20 transition-all active:scale-95 shadow-2xs"
+                    className="flex items-center gap-1 bg-[#F6F9FF] text-[#0F4FBD] hover:bg-[#EAF2FF] px-3 py-1.5 rounded-full text-xs font-bold border border-[#0F4FBD]/20 transition-all active:scale-95 shadow-2xs"
                 >
                     <Plus size={14} strokeWidth={2.5} /> Add New
                 </button>
@@ -533,37 +533,37 @@ const AddressesPage = () => {
                 {/* Address List */}
                 {loading ? (
                     <div className="bg-white rounded-xl p-8 border border-slate-200/80 text-center shadow-xs">
-                        <div className="w-6 h-6 border-2 border-[#1A4516] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                        <div className="w-6 h-6 border-2 border-[#0F4FBD] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                         <p className="text-slate-500 font-medium text-xs">Loading addresses...</p>
                     </div>
                 ) : addresses.length === 0 ? (
                     <div className="bg-white rounded-2xl p-8 border border-slate-200/80 text-center shadow-xs max-w-md mx-auto my-6">
-                        <div className="w-12 h-12 rounded-full bg-[#F5FBF5] flex items-center justify-center text-[#1A4516] mx-auto mb-3">
+                        <div className="w-12 h-12 rounded-full bg-[#F6F9FF] flex items-center justify-center text-[#0F4FBD] mx-auto mb-3">
                             <MapPin size={22} />
                         </div>
                         <h3 className="text-slate-800 font-bold text-sm mb-1">No saved addresses</h3>
                         <p className="text-slate-500 text-xs mb-4">Add your delivery address for faster checkout.</p>
-                        <Button onClick={openAddModal} className="bg-[#1A4516] hover:bg-[#0a3000] text-white text-xs h-8 px-4 rounded-full">
+                        <Button onClick={openAddModal} className="bg-[#0F4FBD] hover:bg-[#0F4FBD] text-white text-xs h-8 px-4 rounded-full">
                             <Plus size={14} className="mr-1" /> Add Address
                         </Button>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {addresses.map((addr) => (
-                            <div key={addr.id} className="bg-white rounded-xl p-3 md:p-3.5 border border-slate-200/80 hover:border-[#1A4516]/30 shadow-xs hover:shadow-sm transition-all relative overflow-hidden flex flex-col justify-between">
+                            <div key={addr.id} className="bg-white rounded-xl p-3 md:p-3.5 border border-slate-200/80 hover:border-[#0F4FBD]/30 shadow-xs hover:shadow-sm transition-all relative overflow-hidden flex flex-col justify-between">
                                 {addr.isDefault && (
-                                    <div className="absolute top-0 right-0 bg-[#1A4516] text-white text-[9px] font-bold px-2.5 py-0.5 rounded-bl-lg uppercase tracking-wide">
+                                    <div className="absolute top-0 right-0 bg-[#0F4FBD] text-white text-[9px] font-bold px-2.5 py-0.5 rounded-bl-lg uppercase tracking-wide">
                                         Default
                                     </div>
                                 )}
 
                                 <div className="flex items-start gap-2.5">
-                                    <div className="h-8 w-8 rounded-lg bg-[#F5FBF5] flex items-center justify-center text-[#1A4516] shrink-0 mt-0.5 border border-[#1A4516]/10">
+                                    <div className="h-8 w-8 rounded-lg bg-[#F6F9FF] flex items-center justify-center text-[#0F4FBD] shrink-0 mt-0.5 border border-[#0F4FBD]/10">
                                         {addr.type === 'Home' ? <Home size={15} /> : addr.type === 'Work' ? <Briefcase size={15} /> : <MapPin size={15} />}
                                     </div>
                                     <div className="flex-1 min-w-0 pr-12">
                                         <div className="flex items-center gap-1.5 mb-0.5">
-                                            <span className="text-xs font-bold text-[#1A4516] uppercase tracking-wide">{addr.type}</span>
+                                            <span className="text-xs font-bold text-[#0F4FBD] uppercase tracking-wide">{addr.type}</span>
                                             {addr.name && (
                                                 <>
                                                     <span className="text-xs text-slate-300">•</span>
@@ -576,7 +576,7 @@ const AddressesPage = () => {
                                             {[addr.city, addr.state, addr.pincode].filter(Boolean).join(', ')}
                                         </p>
                                         {addr.phone && (
-                                            <p className="text-[#1A4516] font-medium text-[11px] mt-1">
+                                            <p className="text-[#0F4FBD] font-medium text-[11px] mt-1">
                                                 📞 {addr.phone}
                                             </p>
                                         )}
@@ -587,14 +587,14 @@ const AddressesPage = () => {
                                     {!addr.isDefault && (
                                         <button
                                             onClick={() => handleMakeDefault(addr)}
-                                            className="flex-1 bg-white border border-slate-200 hover:border-[#1A4516] text-slate-700 hover:text-[#1A4516] h-7.5 rounded-lg text-[11px] font-semibold transition-colors"
+                                            className="flex-1 bg-white border border-slate-200 hover:border-[#0F4FBD] text-slate-700 hover:text-[#0F4FBD] h-7.5 rounded-lg text-[11px] font-semibold transition-colors"
                                         >
                                             Set Default
                                         </button>
                                     )}
                                     <button
                                         onClick={() => handleEdit(addr)}
-                                        className="flex-1 bg-[#F5FBF5] text-[#1A4516] hover:bg-[#e6f4e6] h-7.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1"
+                                        className="flex-1 bg-[#F6F9FF] text-[#0F4FBD] hover:bg-[#EAF2FF] h-7.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1"
                                     >
                                         <Edit2 size={12} /> Edit
                                     </button>
@@ -634,9 +634,9 @@ const AddressesPage = () => {
                         <div>
                             <Label className="text-[11px] font-semibold text-slate-700 mb-1 block">Address Type</Label>
                             <div className="flex gap-2">
-                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${addForm.type === 'home' ? 'border-[#1A4516] text-[#1A4516] bg-[#F5FBF5]' : ''}`} onClick={() => setAddForm(f => ({ ...f, type: 'home' }))}>Home</Button>
-                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${addForm.type === 'work' ? 'border-[#1A4516] text-[#1A4516] bg-[#F5FBF5]' : ''}`} onClick={() => setAddForm(f => ({ ...f, type: 'work' }))}>Work</Button>
-                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${addForm.type === 'other' ? 'border-[#1A4516] text-[#1A4516] bg-[#F5FBF5]' : ''}`} onClick={() => setAddForm(f => ({ ...f, type: 'other' }))}>Other</Button>
+                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${addForm.type === 'home' ? 'border-[#0F4FBD] text-[#0F4FBD] bg-[#F6F9FF]' : ''}`} onClick={() => setAddForm(f => ({ ...f, type: 'home' }))}>Home</Button>
+                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${addForm.type === 'work' ? 'border-[#0F4FBD] text-[#0F4FBD] bg-[#F6F9FF]' : ''}`} onClick={() => setAddForm(f => ({ ...f, type: 'work' }))}>Work</Button>
+                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${addForm.type === 'other' ? 'border-[#0F4FBD] text-[#0F4FBD] bg-[#F6F9FF]' : ''}`} onClick={() => setAddForm(f => ({ ...f, type: 'other' }))}>Other</Button>
                             </div>
                         </div>
 
@@ -655,10 +655,10 @@ const AddressesPage = () => {
                             <div className="flex items-center justify-between mb-1">
                                 <Label htmlFor="address" className="text-[11px] font-semibold text-slate-700">Address / Flat / Building</Label>
                                 <div className="flex gap-1.5">
-                                    <button type="button" className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-[#1A4516] bg-[#F5FBF5] border border-[#1A4516]/30 hover:bg-[#e6f4e6]" onClick={() => handleDetectLocation(false)}>
+                                    <button type="button" className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-[#0F4FBD] bg-[#F6F9FF] border border-[#0F4FBD]/30 hover:bg-[#EAF2FF]" onClick={() => handleDetectLocation(false)}>
                                         <Crosshair size={11} className="mr-1" /> Detect
                                     </button>
-                                    <button type="button" className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-[#1A4516] bg-[#F5FBF5] border border-[#1A4516]/30 hover:bg-[#e6f4e6]" onClick={() => { setMapPickerTarget('add'); setIsMapPickerOpen(true); }}>
+                                    <button type="button" className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-[#0F4FBD] bg-[#F6F9FF] border border-[#0F4FBD]/30 hover:bg-[#EAF2FF]" onClick={() => { setMapPickerTarget('add'); setIsMapPickerOpen(true); }}>
                                         <MapPin size={11} className="mr-1" /> Map
                                     </button>
                                 </div>
@@ -707,7 +707,7 @@ const AddressesPage = () => {
                     </div>
                     <DialogFooter className="pt-2 border-t border-slate-100 flex-row justify-end gap-2">
                         <Button variant="outline" size="sm" className="h-8 text-xs" onClick={handleCloseAddModal} disabled={saving}>Cancel</Button>
-                        <Button size="sm" className="bg-[#1A4516] hover:bg-[#0a3000] text-white h-8 text-xs font-bold px-4" onClick={handleSaveNewAddress} disabled={saving}>{saving ? 'Saving...' : 'Save Address'}</Button>
+                        <Button size="sm" className="bg-[#0F4FBD] hover:bg-[#0F4FBD] text-white h-8 text-xs font-bold px-4" onClick={handleSaveNewAddress} disabled={saving}>{saving ? 'Saving...' : 'Save Address'}</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -730,9 +730,9 @@ const AddressesPage = () => {
                         <div>
                             <Label className="text-[11px] font-semibold text-slate-700 mb-1 block">Address Type</Label>
                             <div className="flex gap-2">
-                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${editForm.type === 'home' ? 'border-[#1A4516] text-[#1A4516] bg-[#F5FBF5]' : ''}`} onClick={() => setEditForm(f => ({ ...f, type: 'home' }))}>Home</Button>
-                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${editForm.type === 'work' ? 'border-[#1A4516] text-[#1A4516] bg-[#F5FBF5]' : ''}`} onClick={() => setEditForm(f => ({ ...f, type: 'work' }))}>Work</Button>
-                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${editForm.type === 'other' ? 'border-[#1A4516] text-[#1A4516] bg-[#F5FBF5]' : ''}`} onClick={() => setEditForm(f => ({ ...f, type: 'other' }))}>Other</Button>
+                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${editForm.type === 'home' ? 'border-[#0F4FBD] text-[#0F4FBD] bg-[#F6F9FF]' : ''}`} onClick={() => setEditForm(f => ({ ...f, type: 'home' }))}>Home</Button>
+                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${editForm.type === 'work' ? 'border-[#0F4FBD] text-[#0F4FBD] bg-[#F6F9FF]' : ''}`} onClick={() => setEditForm(f => ({ ...f, type: 'work' }))}>Work</Button>
+                                <Button type="button" variant="outline" size="sm" className={`flex-1 h-7.5 text-xs font-semibold ${editForm.type === 'other' ? 'border-[#0F4FBD] text-[#0F4FBD] bg-[#F6F9FF]' : ''}`} onClick={() => setEditForm(f => ({ ...f, type: 'other' }))}>Other</Button>
                             </div>
                         </div>
 
@@ -751,10 +751,10 @@ const AddressesPage = () => {
                             <div className="flex items-center justify-between mb-1">
                                 <Label htmlFor="edit-address" className="text-[11px] font-semibold text-slate-700">Address / Flat / Building</Label>
                                 <div className="flex gap-1.5">
-                                    <button type="button" className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-[#1A4516] bg-[#F5FBF5] border border-[#1A4516]/30 hover:bg-[#e6f4e6]" onClick={() => handleDetectLocation(true)}>
+                                    <button type="button" className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-[#0F4FBD] bg-[#F6F9FF] border border-[#0F4FBD]/30 hover:bg-[#EAF2FF]" onClick={() => handleDetectLocation(true)}>
                                         <Crosshair size={11} className="mr-1" /> Detect
                                     </button>
-                                    <button type="button" className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-[#1A4516] bg-[#F5FBF5] border border-[#1A4516]/30 hover:bg-[#e6f4e6]" onClick={() => { setMapPickerTarget('edit'); setIsMapPickerOpen(true); }}>
+                                    <button type="button" className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-[#0F4FBD] bg-[#F6F9FF] border border-[#0F4FBD]/30 hover:bg-[#EAF2FF]" onClick={() => { setMapPickerTarget('edit'); setIsMapPickerOpen(true); }}>
                                         <MapPin size={11} className="mr-1" /> Map
                                     </button>
                                 </div>
@@ -802,7 +802,7 @@ const AddressesPage = () => {
                     </div>
                     <DialogFooter className="pt-2 border-t border-slate-100 flex-row justify-end gap-2">
                         <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => setIsEditOpen(false)} disabled={updating}>Cancel</Button>
-                        <Button size="sm" className="bg-[#1A4516] hover:bg-[#0a3000] text-white h-8 text-xs font-bold px-4" onClick={handleUpdateAddress} disabled={updating}>{updating ? 'Updating...' : 'Update Address'}</Button>
+                        <Button size="sm" className="bg-[#0F4FBD] hover:bg-[#0F4FBD] text-white h-8 text-xs font-bold px-4" onClick={handleUpdateAddress} disabled={updating}>{updating ? 'Updating...' : 'Update Address'}</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

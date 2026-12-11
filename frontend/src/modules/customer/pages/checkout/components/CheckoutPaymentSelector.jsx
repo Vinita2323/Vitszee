@@ -30,8 +30,8 @@ const CheckoutPaymentSelector = React.memo(function CheckoutPaymentSelector({
         <motion.div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 overflow-hidden relative">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-full bg-[#F5FBF5] flex items-center justify-center">
-                <Wallet size={16} className="text-[#1A4516]" />
+              <div className="h-8 w-8 rounded-full bg-[var(--home-tint-soft,#F6F9FF)] flex items-center justify-center">
+                <Wallet size={16} className="text-[var(--home-accent,#0F4FBD)]" />
               </div>
               <div>
                 <h3 className="font-black text-slate-800 text-sm tracking-tight uppercase">
@@ -45,7 +45,7 @@ const CheckoutPaymentSelector = React.memo(function CheckoutPaymentSelector({
             <button
               onClick={onToggleWallet}
               className={`w-12 h-6 rounded-full transition-all duration-300 relative flex items-center px-1 ${
-                useWallet ? "bg-[#1A4516]" : "bg-slate-200"
+                useWallet ? "bg-[var(--home-accent,#0F4FBD)]" : "bg-slate-200"
               }`}>
               <motion.div
                 animate={{ x: useWallet ? 24 : 0 }}
@@ -58,11 +58,11 @@ const CheckoutPaymentSelector = React.memo(function CheckoutPaymentSelector({
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               className="pt-2 border-t border-slate-50 mt-2">
-              <div className="flex justify-between items-center bg-[#F5FBF5]/50 p-2 rounded-xl">
+              <div className="flex justify-between items-center bg-[var(--home-tint-soft,#F6F9FF)]/50 p-2 rounded-xl">
                 <span className="text-[11px] font-bold text-slate-600 uppercase">
                   Amount to be used
                 </span>
-                <span className="text-[13px] font-black text-[#1A4516]">
+                <span className="text-[13px] font-black text-[var(--home-accent,#0F4FBD)]">
                   ₹{walletAmountToUse}
                 </span>
               </div>
@@ -85,24 +85,24 @@ const CheckoutPaymentSelector = React.memo(function CheckoutPaymentSelector({
                 onClick={() => onSelectPayment(method.id)}
                 className={`w-full p-3 rounded-xl border-2 transition-all flex items-center gap-3 ${
                   selectedPayment === method.id
-                    ? "border-[#1A4516] bg-[#F5FBF5]"
+                    ? "border-[var(--home-accent,#0F4FBD)] bg-[var(--home-tint-soft,#F6F9FF)]"
                     : "border-slate-200 bg-white hover:border-slate-300"
                 }`}>
                 <div
                   className={`h-10 w-10 rounded-full flex items-center justify-center ${
-                    selectedPayment === method.id ? "bg-[#E6F3E6]" : "bg-slate-100"
+                    selectedPayment === method.id ? "bg-[var(--home-tint,#EAF2FF)]" : "bg-slate-100"
                   }`}>
                   <Icon
                     size={18}
                     className={
-                      selectedPayment === method.id ? "text-[#1A4516]" : "text-slate-600"
+                      selectedPayment === method.id ? "text-[var(--home-accent,#0F4FBD)]" : "text-slate-600"
                     }
                   />
                 </div>
                 <div className="flex-1 text-left">
                   <p
                     className={`font-bold text-sm ${
-                      selectedPayment === method.id ? "text-[#1A4516]" : "text-slate-800"
+                      selectedPayment === method.id ? "text-[var(--home-accent,#0F4FBD)]" : "text-slate-800"
                     }`}>
                     {method.label}
                   </p>
@@ -110,10 +110,10 @@ const CheckoutPaymentSelector = React.memo(function CheckoutPaymentSelector({
                 </div>
                 <div
                   className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${
-                    selectedPayment === method.id ? "border-[#1A4516]" : "border-slate-300"
+                    selectedPayment === method.id ? "border-[var(--home-accent,#0F4FBD)]" : "border-slate-300"
                   }`}>
                   {selectedPayment === method.id && (
-                    <div className="h-3 w-3 rounded-full bg-[#1A4516]" />
+                    <div className="h-3 w-3 rounded-full bg-[var(--home-accent,#0F4FBD)]" />
                   )}
                 </div>
               </button>

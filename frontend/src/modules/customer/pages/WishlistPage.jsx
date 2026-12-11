@@ -23,7 +23,7 @@ const WishlistPage = () => {
   if (loading && !isFullDataFetched) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A4516]"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0F4FBD]"></div>
       </div>
     );
   }
@@ -35,13 +35,13 @@ const WishlistPage = () => {
           <button
             onClick={() => navigate(-1)}
             className="flex items-center justify-center p-1 -ml-1">
-            <ChevronLeft size={24} className="text-[#1A4516]" />
+            <ChevronLeft size={24} className="text-[#0F4FBD]" />
           </button>
           <div>
-            <h1 className="text-[19px] font-bold text-[#1A4516] tracking-tight">
+            <h1 className="text-[19px] font-bold text-[#0F4FBD] tracking-tight">
               My Wishlist
             </h1>
-            <p className="text-xs font-medium text-[#1A4516]/70">
+            <p className="text-xs font-medium text-[#0F4FBD]/70">
               {wishlist.length} {wishlist.length === 1 ? "item" : "items"} saved
             </p>
           </div>
@@ -49,7 +49,7 @@ const WishlistPage = () => {
         {wishlist.length > 0 && (
           <button
             onClick={clearWishlist}
-            className="flex items-center gap-1.5 text-[#1A4516] text-xs font-bold hover:bg-[#F5FBF5] px-3 py-2 rounded-lg transition-colors">
+            className="flex items-center gap-1.5 text-[#0F4FBD] text-xs font-bold hover:bg-[#F6F9FF] px-3 py-2 rounded-lg transition-colors">
             <Trash2 size={14} /> Clear
           </button>
         )}
@@ -68,18 +68,18 @@ const WishlistPage = () => {
           </div>
         ) : (
           <div className="text-center py-16 bg-white rounded-xl border border-slate-200">
-            <div className="h-14 w-14 bg-[#F5FBF5] rounded-full flex items-center justify-center mx-auto mb-4">
-              <Heart size={26} className="text-[#1A4516]" strokeWidth={2} />
+            <div className="h-14 w-14 bg-[#F6F9FF] rounded-full flex items-center justify-center mx-auto mb-4">
+              <Heart size={26} className="text-[#0F4FBD]" strokeWidth={2} />
             </div>
-            <h2 className="text-lg font-bold text-[#1A4516] mb-1">
+            <h2 className="text-lg font-bold text-[#0F4FBD] mb-1">
               No items in wishlist
             </h2>
-            <p className="text-[#1A4516]/80 text-sm mb-6 max-w-xs mx-auto">
+            <p className="text-[#0F4FBD]/80 text-sm mb-6 max-w-xs mx-auto">
               Start saving your favorite items to see them here later.
             </p>
             <Link
               to="/categories"
-              className="px-6 py-3 bg-[#1A4516] text-white text-[15px] font-bold rounded-xl shadow-lg hover:bg-[#0a3000] active:scale-[0.98] transition-all">
+              className="px-6 py-3 bg-[#0F4FBD] text-white text-[15px] font-bold rounded-xl shadow-lg hover:bg-[#0F4FBD] active:scale-[0.98] transition-all">
               Explore Products
             </Link>
           </div>

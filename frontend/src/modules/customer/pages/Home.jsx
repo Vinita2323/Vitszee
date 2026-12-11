@@ -37,6 +37,8 @@ import {
 } from "../constants/homeConstants";
 import PromoMarquee from "../components/home/PromoMarquee";
 import QuickCategorySlider from "../components/home/QuickCategorySlider";
+import CategoryCircles from "../components/home/CategoryCircles";
+import { useBlueTheme } from "../utils/useBlueTheme";
 import LowestPriceSection from "../components/home/LowestPriceSection";
 import OfferSections from "../components/home/OfferSections";
 
@@ -178,6 +180,8 @@ const Home = () => {
   const navigate = useNavigate();
   const quickCatsRef = useRef(null);
   const cachedHomePageData = getCachedHomePageData(currentLocation);
+
+  useBlueTheme();
 
   const { ref: particleContainerRef, isVisible: particlesVisible } = useInViewAnimation();
   const heroRef = useRef(null);
@@ -594,7 +598,7 @@ const Home = () => {
   };
 
   return (
-    <div className={`min-h-screen pt-[200px] md:pt-[152px] ${products.length === 0 && !isLoading && isAllTab ? "bg-white" : "bg-[#F5F7F8]"}`}>
+    <div className={`min-h-screen pt-[90px] md:pt-[152px] ${products.length === 0 && !isLoading && isAllTab ? "bg-white" : "bg-white md:bg-[#F6F9FF]"}`}>
       <div className={cn("contents", isProductDetailOpen && "hidden md:contents")}>
         <MainLocationHeader categories={categories} activeCategory={activeCategory} onCategorySelect={setActiveCategory} />
       </div>
@@ -611,17 +615,17 @@ const Home = () => {
           {/* Banners */}
           <motion.div ref={heroRef} className="block will-change-transform max-w-7xl mx-auto" style={isMobile ? { opacity: 1 } : { opacity, y, scale, pointerEvents }}>
             {heroConfig?.banners?.items?.length > 0 ? (
-              <div className="mt-2 md:mt-1 mb-2">
+              <div className="mt-0 md:mt-1 mb-0 md:mb-2">
                 <ExperienceBannerCarousel items={heroConfig.banners.items} />
               </div>
             ) : (
               <div className="relative w-full px-4 mt-6 mb-2">
-                <div className="w-full h-[155px] bg-gradient-to-r from-[#1A4516] to-[#256121] rounded-lg p-5 relative overflow-hidden flex items-center shadow-xl">
+                <div className="w-full h-[155px] bg-gradient-to-r from-[var(--home-accent,#0F4FBD)] to-[var(--home-accent-2,#1463E8)] rounded-lg p-5 relative overflow-hidden flex items-center shadow-xl">
                   <div className="relative z-10 w-3/5 flex flex-col items-start gap-1">
                     <h4 className="text-[19px] sm:text-[21px] leading-[1.1] font-bold text-white">
                       Fresh Vegetables<br/>Big Savings
                     </h4>
-                    <button className="bg-white text-[#1A4516] px-5 py-2 rounded-xl font-bold text-[12px] mt-2 shadow-sm active:scale-95 transition-transform">
+                    <button className="bg-white text-[var(--home-accent,#0F4FBD)] px-5 py-2 rounded-xl font-bold text-[12px] mt-2 shadow-sm active:scale-95 transition-transform">
                       Shop Now
                     </button>
                   </div>
@@ -633,24 +637,33 @@ const Home = () => {
             )}
           </motion.div>
 
-          {/* Shop by Category */}
-          <QuickCategorySlider categories={effectiveQuickCategories} onCategoryClick={(id) => id === "all" ? navigate("/categories") : navigate(`/category/${id}`)} />
+          <CategoryCircles categories={categories} activeId={activeCategory?._id || activeCategory?.id} onSelect={setActiveCategory} />
 
-          {/* Lowest Price Ever Section */}
-          {lowestPriceSection ? (
-            lowestPriceSection.isActive !== false && effectiveLowestPriceProducts.length > 0 && (
-              <LowestPriceSection
-                title={lowestPriceSection.title || "Lowest Price ever"}
-                subtitle={lowestPriceSection.subtitle || "Unbeatable Savings • Updated hourly"}
-                products={effectiveLowestPriceProducts}
-                onSeeAll={() => navigate("/lowest-price")}
-              />
-            )
-          ) : (
-            effectiveLowestPriceProducts.length > 0 && (
-              <LowestPriceSection products={effectiveLowestPriceProducts} onSeeAll={() => navigate("/lowest-price")} />
-            )
-          )}
+          {/* Phones show products first, then the category grid */}
+          <div className="flex flex-col">
+            {/* Shop by Category */}
+            <div className="order-2 md:order-1">
+              <QuickCategorySlider categories={effectiveQuickCategories} onCategoryClick={(id) => id === "all" ? navigate("/categories") : navigate(`/category/${id}`)} />
+            </div>
+
+            {/* Lowest Price Ever Section */}
+            <div className="order-1 md:order-2">
+              {lowestPriceSection ? (
+                lowestPriceSection.isActive !== false && effectiveLowestPriceProducts.length > 0 && (
+                  <LowestPriceSection
+                    title={lowestPriceSection.title || "Lowest Price ever"}
+                    subtitle={lowestPriceSection.subtitle || "Unbeatable Savings • Updated hourly"}
+                    products={effectiveLowestPriceProducts}
+                    onSeeAll={() => navigate("/lowest-price")}
+                  />
+                )
+              ) : (
+                effectiveLowestPriceProducts.length > 0 && (
+                  <LowestPriceSection products={effectiveLowestPriceProducts} onSeeAll={() => navigate("/lowest-price")} />
+                )
+              )}
+            </div>
+          </div>
 
           {/* ALL Tab specific sections */}
           {isAllTab && (
@@ -678,7 +691,7 @@ const Home = () => {
               <div className="w-full px-4 md:px-6 lg:px-8 mt-6 mb-16">
                 <div className="flex justify-between items-end mb-4 px-1 md:px-0">
                   <div>
-                    <h2 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-[#1A4516] leading-none uppercase">
+                    <h2 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-[var(--home-accent,#0F4FBD)] leading-none uppercase">
                       All Products
                     </h2>
                     <p className="text-[11px] sm:text-[12px] text-slate-500 font-medium mt-1">
@@ -686,7 +699,7 @@ const Home = () => {
                     </p>
                   </div>
                   {!isHeaderLoading && (
-                    <span className="text-[11px] sm:text-[12px] font-bold text-[#1A4516] bg-[#1A4516]/10 px-3 py-1 rounded-full">
+                    <span className="text-[11px] sm:text-[12px] font-bold text-[var(--home-accent,#0F4FBD)] bg-[var(--home-accent,#0F4FBD)]/10 px-3 py-1 rounded-full">
                       {headerProducts.length} {headerProducts.length === 1 ? "Product" : "Products"}
                     </span>
                   )}
@@ -710,7 +723,7 @@ const Home = () => {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-16 px-4 text-center bg-white rounded-2xl border border-slate-100 shadow-sm my-4">
-                    <div className="w-12 h-12 rounded-full bg-[#1A4516]/10 flex items-center justify-center text-[#1A4516] mb-3 font-bold text-lg">
+                    <div className="w-12 h-12 rounded-full bg-[var(--home-accent,#0F4FBD)]/10 flex items-center justify-center text-[var(--home-accent,#0F4FBD)] mb-3 font-bold text-lg">
                       🛍️
                     </div>
                     <h4 className="text-base font-bold text-slate-800">No products available</h4>

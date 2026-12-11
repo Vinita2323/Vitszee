@@ -36,7 +36,7 @@ const CartPage = () => {
     };
 
     return (
-        <div className="relative isolate w-full overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(12,131,31,0.14),_transparent_34%),linear-gradient(180deg,_#f8faf9_0%,_#eef6f0_100%)] animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="relative isolate w-full overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(20,99,232,0.14),_transparent_34%),linear-gradient(180deg,_#f8faf9_0%,_#eef6f0_100%)] animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="pointer-events-none absolute inset-0">
                 <div className="absolute -top-16 -right-16 h-52 w-52 rounded-full bg-brand-300/20 blur-3xl" />
                 <div className="absolute top-24 left-[-5rem] h-56 w-56 rounded-full bg-lime-200/40 blur-3xl" />
@@ -154,7 +154,7 @@ const CartPage = () => {
 
                         <aside className="lg:sticky lg:top-28 h-fit">
                             <div className="overflow-hidden rounded-[2rem] border border-slate-100 bg-slate-900 text-white shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
-                                <div className="bg-[radial-gradient(circle_at_top_right,_rgba(34,197,94,0.35),_transparent_38%),linear-gradient(180deg,_rgba(255,255,255,0.08),_transparent)] px-6 py-6">
+                                <div className="bg-[radial-gradient(circle_at_top_right,_rgba(20,99,232,0.35),_transparent_38%),linear-gradient(180deg,_rgba(255,255,255,0.08),_transparent)] px-6 py-6">
                                     <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] text-brand-300">
                                         <ShieldCheck size={13} />
                                         Secure summary
@@ -184,7 +184,7 @@ const CartPage = () => {
                                     </div>
 
                                     <Link to="/checkout" className="block">
-                                        <Button className="h-14 w-full rounded-full bg-brand-400 text-slate-950 hover:bg-brand-300 text-base font-black flex items-center justify-center gap-2 shadow-[0_18px_35px_rgba(16,185,129,0.3)] transition-all">
+                                        <Button className="h-14 w-full rounded-full bg-brand-400 text-slate-950 hover:bg-brand-300 text-base font-black flex items-center justify-center gap-2 shadow-[0_18px_35px_rgba(20,99,232,0.3)] transition-all">
                                             Place Order <ArrowRight size={18} />
                                         </Button>
                                     </Link>
@@ -217,7 +217,7 @@ const CartPage = () => {
                                     Empty cart
                                 </div>
 
-                                <div className="mx-auto mb-8 flex h-48 w-48 items-center justify-center rounded-[2rem] border border-brand-100 bg-gradient-to-br from-brand-50 to-white shadow-[0_16px_40px_rgba(16,185,129,0.12)] md:h-56 md:w-56">
+                                <div className="mx-auto mb-8 flex h-48 w-48 items-center justify-center rounded-[2rem] border border-brand-100 bg-gradient-to-br from-brand-50 to-white shadow-[0_16px_40px_rgba(20,99,232,0.12)] md:h-56 md:w-56">
                                     {emptyBoxData ? (
                                         <Lottie
                                             animationData={emptyBoxData}

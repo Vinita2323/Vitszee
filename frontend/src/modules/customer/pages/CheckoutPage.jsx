@@ -40,6 +40,7 @@ import SlideToPay from "../components/shared/SlideToPay";
 import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import { getCachedGeocode, setCachedGeocode } from "@/core/utils/geocodeCache";
 import { deliveryLocationFields } from "@core/utils/deliveryAddress";
+import { useBlueTheme } from "../utils/useBlueTheme";
 import { getJSON, setJSON, STORAGE_KEYS } from "@core/utils/storage";
 import { createSocketTokenReader } from "@core/utils/authStorage";
 import {
@@ -76,6 +77,7 @@ import { GOOGLE_MAPS_LIBRARIES, GOOGLE_MAPS_SCRIPT_ID } from "@/core/utils/googl
 const placesLibrary = GOOGLE_MAPS_LIBRARIES;
 
 const CheckoutPage = () => {
+  useBlueTheme();
   const { isLoaded } = useJsApiLoader({
     id: GOOGLE_MAPS_SCRIPT_ID,
     googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
@@ -938,53 +940,57 @@ const CheckoutPage = () => {
   // ─── Empty cart state ────────────────────────────────────────────────────────
   if (cart.length === 0 && !showSuccess && !isPlacingOrder) {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 relative overflow-hidden font-sans">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-brand-50/50 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute -top-20 -right-20 w-80 h-80 bg-brand-100/30 rounded-full blur-3xl pointer-events-none animate-pulse" />
-        <div className="absolute top-40 -left-20 w-60 h-60 bg-yellow-100/40 rounded-full blur-3xl pointer-events-none animate-pulse" />
-        <div className="relative z-10 flex flex-col items-center text-center max-w-sm mx-auto">
-          <div ref={emptyCartAnimRef} className="relative w-56 h-56 md:w-64 md:h-64 mb-8 flex items-center justify-center">
-            <motion.div
-              animate={emptyCartVisible ? { y: [-8, 8, -8] } : { y: 0 }}
-              transition={emptyCartVisible ? { duration: 4, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
-              className="relative z-10 rounded-[2rem] bg-white/90 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-brand-100">
-              {emptyBoxData ? (
-                <Lottie animationData={emptyBoxData} loop className="h-36 w-36 md:h-44 md:w-44" />
-              ) : (
-                <div className="w-56 h-56" />
-              )}
-            </motion.div>
-            <motion.div
-              animate={emptyCartVisible ? { rotate: 360 } : { rotate: 0 }}
-              transition={emptyCartVisible ? { duration: 20, repeat: Infinity, ease: "linear" } : { duration: 0 }}
-              className="absolute inset-0 border-2 border-dashed border-slate-200 rounded-full"
-            />
+      <div className="min-h-screen bg-primary font-sans">
+        <header className="px-3 pt-3 pb-6">
+          <div className="max-w-md mx-auto flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Go back"
+              onClick={() => navigate(-1)}
+              className="p-1 rounded-full hover:bg-white/10 transition-colors">
+              <ChevronLeft size={22} className="text-white" />
+            </button>
+            <h1 className="text-[17px] font-bold text-white tracking-tight">My Cart</h1>
           </div>
-          <h2 className="text-3xl font-black text-slate-800 mb-3 tracking-tight">Your Cart is Empty</h2>
-          <p className="text-slate-500 mb-8 leading-relaxed font-medium">
-            It feels lighter than air! <br />
-            Explore our aisles and fill it with goodies.
-          </p>
-          <Link
-            to="/"
-            className="group relative inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary to-[var(--brand-400)] text-white font-bold rounded-2xl overflow-hidden shadow-xl shadow-brand-600/20 transition-all hover:scale-[1.02] active:scale-95 w-full sm:w-auto">
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-            <span className="relative flex items-center gap-2 text-lg">
-              Start Shopping <ChevronRight size={20} />
-            </span>
-          </Link>
-          <div className="mt-8 flex gap-6 text-slate-400">
-            <div className="flex flex-col items-center gap-2">
-              <div className="p-3 bg-slate-50 rounded-2xl"><Clock size={20} /></div>
-              <span className="text-[10px] font-bold uppercase tracking-wider">Fast Delivery</span>
+        </header>
+
+        <div className="-mt-3 min-h-screen rounded-t-3xl bg-[var(--home-tint-soft,#F6F9FF)] px-4 pt-4 pb-8">
+          <div className="max-w-md mx-auto">
+            <div className="rounded-3xl bg-white px-5 py-6 text-center shadow-sm">
+              <div
+                ref={emptyCartAnimRef}
+                className="mx-auto flex h-40 w-40 items-center justify-center rounded-full bg-gradient-to-b from-[#DCEAFF] to-[#F2F7FF]">
+                {emptyBoxData && <Lottie animationData={emptyBoxData} loop={emptyCartVisible} className="h-32 w-32" />}
+              </div>
+              <h2 className="mt-4 text-[20px] font-bold tracking-tight text-[var(--home-ink,#0F1E3D)]">Your Cart is Empty</h2>
+              <p className="mt-1 text-[13px] leading-snug text-slate-500">
+                It feels lighter than air!
+                <br />
+                Explore our aisles and fill it with goodies.
+              </p>
+              <Link
+                to="/"
+                className="mt-5 flex items-center justify-center gap-1.5 rounded-full bg-primary py-3 text-[14px] font-bold text-white shadow-md active:scale-95 transition-transform">
+                Start Shopping <ChevronRight size={18} />
+              </Link>
+              <Link to="/categories" className="mt-3 inline-block text-[13px] font-bold text-primary">
+                Browse Categories
+              </Link>
             </div>
-            <div className="flex flex-col items-center gap-2">
-              <div className="p-3 bg-slate-50 rounded-2xl"><Tag size={20} /></div>
-              <span className="text-[10px] font-bold uppercase tracking-wider">Daily Deals</span>
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <div className="p-3 bg-slate-50 rounded-2xl"><Sparkles size={20} /></div>
-              <span className="text-[10px] font-bold uppercase tracking-wider">Fresh Items</span>
+
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {[
+                { label: "Fast Delivery", Icon: Clock, tint: "bg-[#EAF1FF] text-[#1463E8]" },
+                { label: "Daily Deals", Icon: Tag, tint: "bg-[#FFF2E2] text-[#D97706]" },
+                { label: "Fresh Items", Icon: Sparkles, tint: "bg-[#EAF2FF] text-[#1463E8]" },
+              ].map(({ label, Icon, tint }) => (
+                <div key={label} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white py-3 shadow-sm">
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-full ${tint}`}>
+                    <Icon size={17} />
+                  </span>
+                  <span className="text-[11px] font-semibold text-[var(--home-ink,#0F1E3D)]">{label}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -999,7 +1005,7 @@ const CheckoutPage = () => {
       <CheckoutOrderSuccess orderId={orderId} show={showSuccess} />
 
       {/* Compact Theme Header */}
-      <div className="bg-gradient-to-r from-[#1A4516] via-[#133A10] to-[#1A4516] py-3.5 sm:py-4 px-4 md:px-8 relative z-30 shadow-md rounded-b-2xl sm:rounded-b-3xl overflow-hidden">
+      <div className="bg-gradient-to-r from-[var(--home-accent,#0F4FBD)] via-[var(--home-accent-3,#0F4FBD)] to-[var(--home-accent,#0F4FBD)] py-3.5 sm:py-4 px-4 md:px-8 relative z-30 shadow-md rounded-b-2xl sm:rounded-b-3xl overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 relative z-10">
           <button
@@ -1056,11 +1062,11 @@ const CheckoutPage = () => {
                     <div
                       className={`h-10 w-10 sm:h-12 sm:w-12 rounded-xl border flex items-center justify-center shrink-0 ${
                         quick
-                          ? "bg-emerald-50 border-emerald-100/60 text-[#1A4516]"
+                          ? "bg-emerald-50 border-emerald-100/60 text-[var(--home-accent,#0F4FBD)]"
                           : "bg-slate-50 border-slate-200 text-slate-600"
                       }`}
                     >
-                      <Clock size={22} className={quick ? "text-[#1A4516]" : "text-slate-600"} />
+                      <Clock size={22} className={quick ? "text-[var(--home-accent,#0F4FBD)]" : "text-slate-600"} />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
@@ -1377,7 +1383,7 @@ const CheckoutPage = () => {
               </Button>
               <Button
                 onClick={handleSaveEditedAddress}
-                className="bg-primary hover:bg-[#0b721b] text-white font-bold">
+                className="bg-primary hover:bg-[var(--home-accent,#1463E8)] text-white font-bold">
                 Save changes
               </Button>
             </DialogFooter>

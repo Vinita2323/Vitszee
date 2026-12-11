@@ -14,7 +14,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { productSkuPath } from "../../utils/productSku";
 
 const ProductCard = React.memo(
-  ({ product, badge, className, compact = false, neutralBg = false }) => {
+  ({ product, badge, className, compact = false, neutralBg = false, plusButton = false }) => {
     const { toggleWishlist: toggleWishlistGlobal, isInWishlist } =
       useWishlist();
     const { cart, addToCart, updateQuantity, removeFromCart } = useCart();
@@ -189,10 +189,10 @@ const ProductCard = React.memo(
         className={cn(
           "flex-shrink-0 w-full rounded-xl sm:rounded-2xl overflow-hidden flex flex-col h-full shadow-sm cursor-pointer transition-all duration-300 hover:scale-[1.02]",
           compact
-            ? "bg-white border-[1.5px] border-[#1A4516]/30 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.08)]"
+            ? "bg-white border-[1.5px] border-[var(--home-accent,#0F4FBD)]/30 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.08)]"
             : neutralBg
               ? "bg-white border border-slate-100 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.08)]"
-              : "bg-[#1A4516]/10 border border-[#1A4516]/20",
+              : "bg-[var(--home-accent,#0F4FBD)]/10 border border-[var(--home-accent,#0F4FBD)]/20",
           className,
         )}
         onClick={handleProductClick}>
@@ -204,10 +204,11 @@ const ProductCard = React.memo(
             defaultVariant?.discountPercent > 0) && (
               <div
                 className={cn(
-                  "absolute z-10 bg-[#1A4516] text-white font-[900] rounded-md shadow-sm uppercase tracking-wider flex items-center justify-center",
+                  "absolute z-10 bg-[var(--home-accent,#0F4FBD)] text-white font-[900] rounded-md shadow-sm uppercase tracking-wider flex items-center justify-center",
                   compact
                     ? "top-2 left-2 px-1.5 py-0.5 text-[7px]"
                     : "top-2 left-2 px-1 py-0.5 text-[7px] sm:top-3 sm:left-3 sm:px-2 sm:py-1 sm:text-[9px]",
+                  plusButton && "bg-[#FFD814] text-[#111111] rounded-full",
                 )}>
                 {badge ||
                   product.discount ||
@@ -274,22 +275,22 @@ const ProductCard = React.memo(
               ? "p-2 pt-1 gap-0"
               : "bg-white/40 p-1.5 pt-2 sm:p-3 sm:pt-4 gap-0.5",
           )}>
-          <div className="flex items-center gap-1 mb-0.5 sm:gap-1.5 sm:mb-1">
+          <div className={cn("flex items-center gap-1 mb-0.5 sm:gap-1.5 sm:mb-1", plusButton && "hidden")}>
             <div
               className={cn(
-                "border-2 border-[#1A4516] rounded-full flex items-center justify-center",
+                "border-2 border-[var(--home-accent,#0F4FBD)] rounded-full flex items-center justify-center",
                 compact ? "h-2.5 w-2.5" : "h-2.5 w-2.5 sm:h-3.5 sm:w-3.5",
               )}>
               <div
                 className={cn(
-                  "bg-[#1A4516] rounded-full",
+                  "bg-[var(--home-accent,#0F4FBD)] rounded-full",
                   compact ? "h-0.5 w-0.5" : "h-1 w-1",
                 )}
               />
             </div>
             <div
               className={cn(
-                "bg-[#F5FBF5] text-[#1A4516] font-bold rounded px-1.5 py-0 tracking-wide",
+                "bg-[var(--home-tint-soft,#F6F9FF)] text-[var(--home-accent,#0F4FBD)] font-bold rounded px-1.5 py-0 tracking-wide",
                 compact ? "text-[8px]" : "text-[8px] sm:text-[9px]",
               )}>
               {product.weight || "1 unit"}
@@ -348,17 +349,17 @@ const ProductCard = React.memo(
                 return quantity > 0 ? (
                   <div
                     className={cn(
-                      "flex items-center bg-white border-[1.5px] border-[#1A4516] rounded-lg p-0.5 justify-between",
+                      "flex items-center bg-white border-[1.5px] border-[var(--home-accent,#0F4FBD)] rounded-lg p-0.5 justify-between",
                       compact ? "min-w-[60px]" : "min-w-[68px] sm:min-w-[90px] md:min-w-[100px]",
                     )}>
                     <button
                       onClick={handleDecrement}
-                      className="p-0.5 px-0.5 text-[#1A4516] active:scale-90 transition-transform sm:p-1 sm:px-1">
+                      className="p-0.5 px-0.5 text-[var(--home-accent,#0F4FBD)] active:scale-90 transition-transform sm:p-1 sm:px-1">
                       <Minus size={compact ? 10 : 12} strokeWidth={3.5} />
                     </button>
                     <span
                       className={cn(
-                        "font-black text-[#1A4516]",
+                        "font-black text-[var(--home-accent,#0F4FBD)]",
                         compact ? "text-[10px]" : "text-[11px] sm:text-[13px] md:text-sm",
                       )}>
                       {quantity}
@@ -366,7 +367,7 @@ const ProductCard = React.memo(
                     <button
                       onClick={handleIncrement}
                       disabled={quantity >= currentStock}
-                      className="p-0.5 px-0.5 text-[#1A4516] active:scale-90 transition-transform sm:p-1 sm:px-1 disabled:opacity-50 disabled:cursor-not-allowed">
+                      className="p-0.5 px-0.5 text-[var(--home-accent,#0F4FBD)] active:scale-90 transition-transform sm:p-1 sm:px-1 disabled:opacity-50 disabled:cursor-not-allowed">
                       <Plus size={compact ? 10 : 12} strokeWidth={3.5} />
                     </button>
                   </div>
@@ -380,11 +381,19 @@ const ProductCard = React.memo(
                     )}>
                     OUT OF STOCK
                   </div>
+                ) : plusButton ? (
+                  <button
+                    type="button"
+                    aria-label={`Add ${product.name} to cart`}
+                    onClick={handleAddToCart}
+                    className="h-7 w-7 shrink-0 rounded-full bg-[var(--home-accent,#0F4FBD)] text-white flex items-center justify-center shadow-md active:scale-90 transition-transform">
+                    <Plus size={16} strokeWidth={3} />
+                  </button>
                 ) : (
                   <button
                     onClick={handleAddToCart}
                     className={cn(
-                      "bg-white border-[1.5px] border-[#1A4516] text-[#1A4516] rounded-lg font-black shadow-sm hover:bg-[#1A4516]/5 mb-0 transition-all uppercase tracking-wide leading-none active:scale-95",
+                      "bg-white border-[1.5px] border-[var(--home-accent,#0F4FBD)] text-[var(--home-accent,#0F4FBD)] rounded-lg font-black shadow-sm hover:bg-[var(--home-accent,#0F4FBD)]/5 mb-0 transition-all uppercase tracking-wide leading-none active:scale-95",
                       compact
                         ? "px-2.5 py-1 text-[10px]"
                         : "px-3.5 py-1.5 text-[11px] sm:px-7 sm:py-2 sm:text-[13px] md:text-sm md:px-8 md:py-2.5",

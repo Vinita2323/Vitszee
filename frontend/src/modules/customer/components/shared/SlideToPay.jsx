@@ -41,7 +41,7 @@ const SlideToPay = ({
             className={`group relative h-14 sm:h-16 w-full rounded-full overflow-hidden select-none transition-all duration-300 flex items-center justify-center px-6 ${
                 disabled
                     ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none border border-slate-300'
-                    : 'bg-gradient-to-r from-[#1A4516] via-[#143d11] to-[#1A4516] text-white shadow-[0_12px_32px_rgba(26,69,22,0.35)] hover:shadow-[0_16px_36px_rgba(26,69,22,0.45)] border border-emerald-500/30 cursor-pointer'
+                    : 'bg-gradient-to-r from-[var(--home-accent,#0F4FBD)] via-[var(--home-accent-3,#0F4FBD)] to-[var(--home-accent,#0F4FBD)] text-white shadow-[0_12px_32px_rgba(15,23,42,0.22)] hover:shadow-[0_16px_36px_rgba(15,23,42,0.28)] border border-white/20 cursor-pointer'
             }`}
         >
             {/* Subtle Shimmer Effect */}

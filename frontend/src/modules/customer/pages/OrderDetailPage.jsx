@@ -32,6 +32,7 @@ import {
 import { customerApi } from "../services/customerApi";
 import { toast } from "sonner";
 import { useSettings } from "@/core/context/SettingsContext";
+import { useBlueTheme } from "../utils/useBlueTheme";
 import { subscribeToOrderLocation, subscribeToOrderTrail, subscribeToOrderRoute } from "@/core/services/trackingClient";
 import {
   useOrderIdentifiers,
@@ -142,6 +143,7 @@ const matchesOrderIdentifier = (payloadOrderId, identifiers = []) => {
 const OrderDetailPage = () => {
   const { orderId } = useParams();
   const { settings } = useSettings();
+  useBlueTheme();
   const [showInvoice, setShowInvoice] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [order, setOrder] = useState(null);
@@ -874,7 +876,7 @@ const OrderDetailPage = () => {
       <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-slate-50 to-white">
         <Package size={64} className="text-slate-300 mb-4" />
         <h3 className="text-lg font-bold text-slate-800">Order not found</h3>
-        <Link to="/orders" className="text-[#1A4516] font-bold mt-4 hover:text-[#0a3000]">
+        <Link to="/orders" className="text-[var(--home-accent,#0F4FBD)] font-bold mt-4 hover:text-[var(--home-accent-3,#0F4FBD)]">
           Back to my orders
         </Link>
       </div>
@@ -882,46 +884,56 @@ const OrderDetailPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white pb-16 font-sans">
-      {/* Minimal Header */}
-      <div className="bg-white/80 backdrop-blur-md sticky top-0 z-30 px-3 py-2 flex items-center justify-between border-b border-slate-100">
-        <button
-          type="button"
-          onClick={handleBack}
-          className="p-2 -ml-2 rounded-full hover:bg-slate-100 transition-colors"
-        >
-          <ChevronLeft size={24} className="text-slate-800" />
-        </button>
-        <div className="flex-1 text-center">
-          <h1 className="text-base font-bold text-[#1A4516]">Order</h1>
-          <p className="text-xs text-slate-500 font-medium">#{order.orderId.slice(-8)}</p>
+    <div className="min-h-screen bg-primary font-sans">
+      <header className="sticky top-0 z-30 bg-primary px-3 pt-3 pb-6">
+        <div className="max-w-2xl mx-auto flex items-center justify-between">
+          <button
+            type="button"
+            aria-label="Go back"
+            onClick={handleBack}
+            className="p-1 rounded-full hover:bg-white/10 transition-colors"
+          >
+            <ChevronLeft size={22} className="text-white" />
+          </button>
+          <div className="flex-1 text-center">
+            <h1 className="text-[16px] font-bold text-white leading-tight">Order Details</h1>
+            <p className="text-[11px] text-white/80 font-medium">#{order.orderId.slice(-8)}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Help"
+            onClick={() => setShowHelp(true)}
+            className="p-1.5 rounded-full hover:bg-white/10 transition-colors"
+          >
+            <HelpCircle size={20} className="text-white" />
+          </button>
         </div>
-        <div className="w-10" />
-      </div>
+      </header>
 
-      <div className="max-w-2xl mx-auto px-3 py-2 space-y-3">
+      <div className="relative z-[31] -mt-3 min-h-screen rounded-t-3xl bg-[var(--home-tint-soft,#F6F9FF)] pb-24">
+      <div className="max-w-2xl mx-auto px-3 pt-3 space-y-2.5">
         {/* Payment Selection Card - Post Seller Acceptance */}
         {isAwaitingPaymentSelection && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#F5FBF5] rounded-2xl p-4 shadow-sm border border-[#1A4516]/20 relative overflow-hidden"
+            className="bg-[var(--home-tint-soft,#F6F9FF)] rounded-2xl p-4 shadow-sm border border-[var(--home-accent,#0F4FBD)]/20 relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 p-3 opacity-10">
-              <CreditCard size={64} className="text-[#1A4516]" />
+              <CreditCard size={64} className="text-[var(--home-accent,#0F4FBD)]" />
             </div>
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-2">
-                <span className="w-2 h-2 rounded-full bg-[#1A4516] animate-pulse" />
-                <h3 className="text-sm font-black text-[#1A4516] uppercase tracking-tight">Order Accepted</h3>
+                <span className="w-2 h-2 rounded-full bg-[var(--home-accent,#0F4FBD)] animate-pulse" />
+                <h3 className="text-sm font-black text-[var(--home-accent,#0F4FBD)] uppercase tracking-tight">Order Accepted</h3>
               </div>
-              <p className="text-xs text-[#1A4516] font-medium leading-relaxed mb-4">
+              <p className="text-xs text-[var(--home-accent,#0F4FBD)] font-medium leading-relaxed mb-4">
                 The seller has accepted your order! Confirm Cash on Delivery for <span className="font-bold">₹{order.pricing.total}</span> to proceed.
               </p>
               <button
                 onClick={() => handleSelectPaymentMethod("COD")}
                 disabled={isProcessingPayment}
-                className="w-full bg-[#1A4516] text-white px-4 py-3 rounded-xl text-xs font-bold hover:bg-[#0a3000] active:scale-95 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-70"
+                className="w-full bg-[var(--home-accent,#0F4FBD)] text-white px-4 py-3 rounded-xl text-xs font-bold hover:bg-[var(--home-accent-3,#0F4FBD)] active:scale-95 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-70"
               >
                 <MapPin size={18} />
                 {isProcessingPayment ? "Confirming…" : "Confirm Cash on Delivery"}
@@ -937,7 +949,7 @@ const OrderDetailPage = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl overflow-hidden shadow-lg border border-slate-200/50"
+            className="rounded-2xl overflow-hidden shadow-lg border border-slate-200/50"
           >
             <LiveTrackingMap
               status={order.workflowStatus || order.status}
@@ -1017,7 +1029,7 @@ const OrderDetailPage = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-gradient-to-br from-[#1A4516] to-[#0a3000] rounded-3xl p-3.5 shadow-lg text-white"
+            className="bg-gradient-to-br from-[var(--home-accent,#0F4FBD)] to-[var(--home-accent-3,#0F4FBD)] rounded-2xl p-3.5 shadow-lg text-white"
           >
             <div className="flex items-center gap-4">
               <div className="relative">
@@ -1028,7 +1040,7 @@ const OrderDetailPage = () => {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="absolute -bottom-1 -right-1 bg-white text-[#1A4516] text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-md">
+                <div className="absolute -bottom-1 -right-1 bg-white text-[var(--home-accent,#0F4FBD)] text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-md">
                   4.8 ★
                 </div>
               </div>
@@ -1062,10 +1074,10 @@ const OrderDetailPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-100"
+          className="bg-white rounded-2xl p-3 shadow-sm border border-slate-100"
         >
           <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-2xl bg-orange-50 flex items-center justify-center flex-shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
               <Store size={24} className="text-orange-600" />
             </div>
             <div className="flex-1 min-w-0">
@@ -1091,28 +1103,28 @@ const OrderDetailPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-100"
+          className="bg-white rounded-2xl p-3 shadow-sm border border-slate-100"
         >
           <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-2xl bg-[#F5FBF5] flex items-center justify-center flex-shrink-0">
-              <MapPin size={24} className="text-[#1A4516]" />
+            <div className="h-10 w-10 rounded-xl bg-[var(--home-tint-soft,#F6F9FF)] flex items-center justify-center flex-shrink-0">
+              <MapPin size={24} className="text-[var(--home-accent,#0F4FBD)]" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <p className="text-xs font-bold text-[#1A4516] uppercase tracking-wider">Delivery Address</p>
-                <span className="bg-[#F5FBF5] text-[#1A4516] text-[10px] px-2 py-0.5 rounded-full font-bold">
+                <p className="text-xs font-bold text-[var(--home-accent,#0F4FBD)] uppercase tracking-wider">Delivery Address</p>
+                <span className="bg-[var(--home-tint-soft,#F6F9FF)] text-[var(--home-accent,#0F4FBD)] text-[10px] px-2 py-0.5 rounded-full font-bold">
                   {order.address.type}
                 </span>
               </div>
-              <h4 className="font-bold text-[#1A4516] text-base mb-1">{order.address.name}</h4>
+              <h4 className="font-bold text-[var(--home-accent,#0F4FBD)] text-base mb-1">{order.address.name}</h4>
               <p className="text-sm text-slate-500 leading-relaxed">
                 {order.address.address}, {order.address.city}
               </p>
               {order.address?.location &&
                 typeof order.address.location.lat === "number" &&
                 typeof order.address.location.lng === "number" && (
-                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A4516] bg-[#F5FBF5] px-2 py-1 rounded-lg">
-                    <CheckCircle size={14} className="text-[#1A4516]" />
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--home-accent,#0F4FBD)] bg-[var(--home-tint-soft,#F6F9FF)] px-2 py-1 rounded-lg">
+                    <CheckCircle size={14} className="text-[var(--home-accent,#0F4FBD)]" />
                     Precise location confirmed
                   </p>
                 )}
@@ -1129,9 +1141,9 @@ const OrderDetailPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-100"
+          className="bg-white rounded-2xl p-3 shadow-sm border border-slate-100"
         >
-          <h3 className="text-base font-bold text-[#1A4516] mb-3 flex items-center gap-2">
+          <h3 className="text-[14px] font-bold text-[var(--home-accent,#0F4FBD)] mb-3 flex items-center gap-2">
             <Package size={18} className="text-slate-400" />
             Order Items
           </h3>
@@ -1171,9 +1183,9 @@ const OrderDetailPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-100"
+          className="bg-white rounded-2xl p-3 shadow-sm border border-slate-100"
         >
-          <h3 className="text-base font-bold text-[#1A4516] mb-3">Bill Summary</h3>
+          <h3 className="text-[14px] font-bold text-[var(--home-accent,#0F4FBD)] mb-3">Bill Summary</h3>
           <div className="space-y-2.5 text-sm">
             <div className="flex justify-between text-slate-600">
               <span>Item Total</span>
@@ -1183,7 +1195,7 @@ const OrderDetailPage = () => {
               <span>Delivery Fee</span>
               <span
                 className={
-                  order.pricing.deliveryFee === 0 ? "text-[#1A4516] font-bold" : "font-semibold"
+                  order.pricing.deliveryFee === 0 ? "text-[var(--home-accent,#0F4FBD)] font-bold" : "font-semibold"
                 }>
                 {order.pricing.deliveryFee === 0
                   ? "FREE"
@@ -1209,10 +1221,10 @@ const OrderDetailPage = () => {
               </div>
             )}
             <div className="border-t border-slate-100 mt-3 pt-3 flex justify-between items-center">
-              <span className="text-base font-bold text-slate-900">
+              <span className="text-[14px] font-bold text-slate-900">
                 Total Amount
               </span>
-              <span className="text-xl font-black text-[#1A4516]">
+              <span className="text-xl font-black text-[var(--home-accent,#0F4FBD)]">
                 ₹{order.pricing.total}
               </span>
             </div>
@@ -1263,10 +1275,10 @@ const OrderDetailPage = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-100"
+            className="bg-white rounded-2xl p-3 shadow-sm border border-slate-100"
           >
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-[#1A4516]">
+              <h3 className="text-[14px] font-bold text-[var(--home-accent,#0F4FBD)]">
                 Return & Refund
               </h3>
               {canRequestReturn() && returnCountdown !== 0 && returnCountdown !== null && (
@@ -1285,21 +1297,21 @@ const OrderDetailPage = () => {
 
                 {/* Return OTP Display for Customer if pickup is assigned */}
                 {returnDetails.returnStatus === "return_pickup_assigned" && (
-                  <div className="bg-[#F5FBF5] rounded-2xl p-4 border border-[#1A4516]/20">
+                  <div className="bg-[var(--home-tint-soft,#F6F9FF)] rounded-2xl p-4 border border-[var(--home-accent,#0F4FBD)]/20">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="h-8 w-8 rounded-full bg-[#1A4516]/10 flex items-center justify-center">
-                        <Truck size={16} className="text-[#1A4516]" />
+                      <div className="h-8 w-8 rounded-full bg-[var(--home-accent,#0F4FBD)]/10 flex items-center justify-center">
+                        <Truck size={16} className="text-[var(--home-accent,#0F4FBD)]" />
                       </div>
-                      <p className="text-sm font-bold text-[#1A4516]">Return Pickup Assigned</p>
+                      <p className="text-sm font-bold text-[var(--home-accent,#0F4FBD)]">Return Pickup Assigned</p>
                     </div>
-                    <p className="text-xs text-[#1A4516]/80 mb-3 ml-11">
+                    <p className="text-xs text-[var(--home-accent,#0F4FBD)]/80 mb-3 ml-11">
                       A delivery partner is coming to collect your return. Please share this OTP when they arrive:
                     </p>
                     <div className="ml-11 flex items-center gap-2">
                       {handoffOtp ? (
                         <div className="flex gap-2">
                           {handoffOtp.split('').map((digit, i) => (
-                            <div key={i} className="h-10 w-8 bg-white border-2 border-[#1A4516]/30 rounded-lg flex items-center justify-center text-lg font-black text-[#1A4516] shadow-sm">
+                            <div key={i} className="h-10 w-8 bg-white border-2 border-[var(--home-accent,#0F4FBD)]/30 rounded-lg flex items-center justify-center text-lg font-black text-[var(--home-accent,#0F4FBD)] shadow-sm">
                               {digit}
                             </div>
                           ))}
@@ -1319,9 +1331,9 @@ const OrderDetailPage = () => {
                 )}
                 {returnDetails.returnRefundAmount > 0 &&
                   returnDetails.returnStatus === "refund_completed" && (
-                    <div className="bg-[#F5FBF5] p-4 rounded-2xl border border-[#1A4516]/20">
-                      <p className="text-xs font-bold text-[#1A4516] uppercase tracking-wider mb-1">Refund Successful</p>
-                      <p className="text-sm text-[#1A4516] font-medium">
+                    <div className="bg-[var(--home-tint-soft,#F6F9FF)] p-4 rounded-2xl border border-[var(--home-accent,#0F4FBD)]/20">
+                      <p className="text-xs font-bold text-[var(--home-accent,#0F4FBD)] uppercase tracking-wider mb-1">Refund Successful</p>
+                      <p className="text-sm text-[var(--home-accent,#0F4FBD)] font-medium">
                         ₹{returnDetails.returnRefundAmount} has been credited to your {order.paymentMethod === 'cod' ? 'hand (Cash)' : 'wallet'}.
                       </p>
                     </div>
@@ -1364,7 +1376,7 @@ const OrderDetailPage = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 space-y-4"
+            className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-4"
           >
             <h3 className="text-lg font-black text-slate-900">
               Request Return
@@ -1502,6 +1514,7 @@ const OrderDetailPage = () => {
           </motion.div>
         </div>
       )}
+      </div>
     </div>
   );
 };

@@ -12,9 +12,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { customerApi } from "../services/customerApi";
+import { useBlueTheme } from '../utils/useBlueTheme';
 import HeroCleaning from "@/assets/auth-hero-cleaning.jpg";
 
 const CustomerAuth = () => {
+    useBlueTheme();
   const location = useLocation();
   const [isLogin, setIsLogin] = useState(location.pathname !== "/signup");
   const [isLoading, setIsLoading] = useState(false);
@@ -178,7 +180,7 @@ const CustomerAuth = () => {
                   className="space-y-4"
                 >
                   {/* Segmented Pill Switcher: [ LOGIN ] | [ SIGN UP ] */}
-                  <div className="flex bg-[#F1F5F3] rounded-2xl p-1 border border-slate-100/80 shadow-inner">
+                  <div className="flex bg-[#F6F9FF] rounded-2xl p-1 border border-slate-100/80 shadow-inner">
                     <button
                       type="button"
                       onClick={() => {
@@ -230,7 +232,7 @@ const CustomerAuth = () => {
                         className="space-y-3"
                       >
                         {/* Name Input */}
-                        <div className="relative flex items-center bg-[#F8FAF9] border border-slate-200/80 rounded-2xl p-1.5 focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/10 transition-all shadow-sm">
+                        <div className="relative flex items-center bg-[#F6F9FF] border border-slate-200/80 rounded-2xl p-1.5 focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/10 transition-all shadow-sm">
                           <div className="pl-3 pr-2 text-slate-400">
                             <User size={18} />
                           </div>
@@ -249,7 +251,7 @@ const CustomerAuth = () => {
                     )}
 
                     {/* Mobile Number Input Container */}
-                    <div className="relative flex items-center bg-[#F8FAF9] border border-slate-200/80 rounded-2xl p-1.5 focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/10 transition-all shadow-sm">
+                    <div className="relative flex items-center bg-[#F6F9FF] border border-slate-200/80 rounded-2xl p-1.5 focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/10 transition-all shadow-sm">
                       <div className="pl-3 pr-2 text-slate-400">
                         <Phone size={18} />
                       </div>
@@ -278,7 +280,7 @@ const CustomerAuth = () => {
                     <button
                       type="submit"
                       disabled={isLoading || timer > 0}
-                      className="w-full py-4 rounded-2xl bg-[#2E7D32] hover:bg-[#256828] text-white font-black text-xs uppercase tracking-[2px] shadow-lg shadow-emerald-900/15 active:scale-98 transition-all flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
+                      className="w-full py-4 rounded-2xl bg-[#1463E8] hover:bg-[#1463E8] text-white font-black text-xs uppercase tracking-[2px] shadow-lg shadow-emerald-900/15 active:scale-98 transition-all flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
                     >
                       {isLoading ? (
                         <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -374,7 +376,7 @@ const CustomerAuth = () => {
                     <button
                       type="submit"
                       disabled={isLoading || formData.otp.length !== 6}
-                      className="w-full py-4 rounded-2xl bg-[#2E7D32] hover:bg-[#256828] text-white font-black text-xs uppercase tracking-[2px] shadow-lg shadow-emerald-900/15 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="w-full py-4 rounded-2xl bg-[#1463E8] hover:bg-[#1463E8] text-white font-black text-xs uppercase tracking-[2px] shadow-lg shadow-emerald-900/15 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {isLoading ? (
                         <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

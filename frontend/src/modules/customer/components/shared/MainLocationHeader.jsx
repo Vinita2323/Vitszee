@@ -8,6 +8,7 @@ import { useCart } from "../../context/CartContext";
 import { useProductDetail } from "../../context/ProductDetailContext";
 import { useSettings } from "@core/context/SettingsContext";
 import { cn } from "@/lib/utils";
+import { deliveryLocationFields } from "@core/utils/deliveryAddress";
 import { applyCloudinaryTransform } from "@/core/utils/imageUtils";
 import {
   buildHeaderGradient,
@@ -24,6 +25,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import MicIcon from "@mui/icons-material/Mic";
 import ChevronDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
+import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 
@@ -42,7 +44,7 @@ function CategoryNavColumn({
       <div 
         className={cn(
           "flex flex-col items-center justify-center rounded-[14px] py-1.5 px-2 transition-colors duration-200",
-          isActive ? "bg-[#F3F9F1]" : "bg-transparent"
+          isActive ? "bg-[var(--home-tint,#F6F9FF)]" : "bg-transparent"
         )}
       >
         <div className="flex h-8 w-8 items-center justify-center md:h-10 md:w-10">
@@ -51,7 +53,7 @@ function CategoryNavColumn({
             <cat.icon
               sx={{
                 fontSize: { xs: 22, md: 26 },
-                color: isActive ? "#1A5C16" : "#475569",
+                color: isActive ? "var(--home-accent,#1463E8)" : "#475569",
                 transition: "color 0.2s",
               }}
             />
@@ -68,7 +70,7 @@ function CategoryNavColumn({
         <span
           className={cn(
             "mt-1 block max-w-full truncate text-center text-[10px] uppercase tracking-wide",
-            isActive ? "font-bold text-[#1A5C16]" : "font-medium text-slate-600",
+            isActive ? "font-bold text-[var(--home-accent,#1463E8)]" : "font-medium text-slate-600",
           )}
         >
           {cat.name}
@@ -77,7 +79,7 @@ function CategoryNavColumn({
       {isActive && (
         <motion.div
           layoutId="active-category-underline"
-          className="h-[3px] w-10 bg-[#1A5C16] rounded-full mt-1.5"
+          className="h-[3px] w-10 bg-[var(--home-accent,#1463E8)] rounded-full mt-1.5"
           transition={{ type: "spring", stiffness: 500, damping: 30 }}
         />
       )}
@@ -103,6 +105,11 @@ const MainLocationHeader = ({
   const logoUrl = "/LogoVitszee.png";
   const navigate = useNavigate();
   const { cartCount } = useCart();
+  // Read the city from the shown address; the stored city can be left over from an earlier one.
+  const cityLabel =
+    deliveryLocationFields({ address: currentLocation?.name }).city ||
+    String(currentLocation?.city || "").split(",")[0] ||
+    "Set location";
 
   // Search Logic
   const handleSearchClick = () => {
@@ -125,7 +132,7 @@ const MainLocationHeader = ({
   const bgOpacity = useTransform(scrollY, [0, 160], [1, 0.98]);
 
   // Content animations
-  const contentHeight = useTransform(scrollY, [0, 160], ["76px", "0px"]);
+  const contentHeight = useTransform(scrollY, [0, 160], ["32px", "0px"]);
   const contentOpacity = useTransform(scrollY, [0, 160], [1, 0]);
   const navHeight = useTransform(scrollY, [0, 200], ["60px", "0px"]);
   const navOpacity = useTransform(scrollY, [0, 200], [1, 0]);
@@ -142,7 +149,7 @@ const MainLocationHeader = ({
 
   const baseHeaderColor = "#FFFFFF";
   const headerFontColor = "#111111";
-  const headerIconColor = "#1A4516";
+  const headerIconColor = "var(--home-accent,#0F4FBD)";
   
   const headerGradient = "none";
   const searchBarBg = "#F3F4F6";
@@ -175,7 +182,7 @@ const MainLocationHeader = ({
             opacity: bgOpacity,
             backgroundColor: baseHeaderColor,
           }}
-          className="px-4 shadow-[0_4px_20px_rgba(0,0,0,0.15)] overflow-hidden transform-gpu will-change-transform">
+          className="px-4 max-md:!pt-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.15)] overflow-hidden transform-gpu will-change-transform">
           {/* Subtle Glow Overlay */}
           <div className="absolute inset-0 bg-white/8 pointer-events-none" />
 
@@ -286,39 +293,42 @@ const MainLocationHeader = ({
             </div>
           </div>
 
-          {/* Collapsible Delivery Info & Location (MOBILE ONLY) */}
+          {/* Logo, city and notifications (MOBILE ONLY) */}
           <div className="md:hidden">
             <motion.div
               style={{
                 height: contentHeight,
                 opacity: contentOpacity,
-                marginBottom: navMargin,
                 display: displayContent,
                 overflow: "hidden",
               }}
               className="relative z-10">
-              <div className="flex items-center">
+              <div className="flex items-center justify-between h-8">
                 <img
                   src={logoUrl}
                   alt={`${appName} Logo`}
                   loading="lazy"
-                  className="h-7 w-auto object-contain ml-0.5"
+                  className="h-6 w-auto object-contain"
                 />
-              </div>
-              <div className="flex justify-between items-start mt-2">
-                <div className="flex w-full min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
                   <button
                     type="button"
                     data-lenis-prevent
                     data-lenis-prevent-touch
                     onClick={() => setIsLocationOpen(true)}
-                    className="flex items-center flex-1 rounded-[10px] px-2.5 min-h-[36px] bg-[#F2F8F1] border border-[#DCECD8] text-slate-800 cursor-pointer group active:scale-95 transition-transform min-w-0"
-                  >
-                    <LocationOnIcon sx={{ fontSize: 16, color: "#1A5C16", mr: 1 }} className="shrink-0" />
-                    <div className="text-[11px] font-semibold flex-1 text-left truncate text-slate-700">
-                      {isFetchingLocation ? "Detecting location..." : currentLocation.name}
-                    </div>
-                    <ChevronDownIcon sx={{ fontSize: 16, color: "#1A5C16", ml: 0.5 }} className="shrink-0" />
+                    className="flex items-center gap-0.5 min-w-0 text-[var(--home-ink,#0F1E3D)] active:scale-95 transition-transform">
+                    <LocationOnIcon sx={{ fontSize: 18, color: "var(--home-accent,#1463E8)" }} />
+                    <span className="text-[13px] font-semibold truncate max-w-[130px]">
+                      {isFetchingLocation ? "Detecting..." : cityLabel}
+                    </span>
+                    <ChevronDownIcon sx={{ fontSize: 16 }} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Notifications"
+                    onClick={() => navigate("/notifications")}
+                    className="p-1 text-[var(--home-ink,#0F1E3D)] active:scale-95 transition-transform">
+                    <NotificationsNoneOutlinedIcon sx={{ fontSize: 25 }} />
                   </button>
                 </div>
               </div>
@@ -326,11 +336,11 @@ const MainLocationHeader = ({
           </div>
 
           {/* Search Bar (MOBILE ONLY) */}
-          <div className="relative z-10 mt-2 mb-1 flex items-center gap-2 md:hidden">
+          <div className="relative z-10 mt-0.5 mb-1 flex items-center gap-2 md:hidden">
               <motion.div
                 onClick={handleSearchClick}
                 whileTap={{ scale: 0.98 }}
-                className="flex-1 min-w-0 rounded-[12px] px-2.5 h-[38px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center border border-slate-200 bg-white transition-all duration-200 focus-within:ring-2 focus-within:ring-brand-400/60 cursor-pointer">
+                className="flex-1 min-w-0 rounded-xl px-3 h-[36px] shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center border border-slate-200 bg-white transition-all duration-200 focus-within:ring-2 focus-within:ring-brand-400/60 cursor-pointer">
               <SearchIcon sx={{ color: "#1e293b", fontSize: 18 }} />
               <input
                 type="text"
@@ -339,7 +349,7 @@ const MainLocationHeader = ({
                 className="flex-1 bg-transparent border-none outline-none pl-2 text-slate-700 font-medium placeholder:text-slate-500 text-[12px] cursor-pointer"
               />
               <div className="flex items-center justify-center">
-                <MicIcon sx={{ color: "#1A5C16", fontSize: 20 }} />
+                <MicIcon sx={{ color: "var(--home-accent,#1463E8)", fontSize: 20 }} />
               </div>
             </motion.div>
           </div>
@@ -361,7 +371,7 @@ const MainLocationHeader = ({
                   mass: 0.6,
                 },
               }}
-              className="relative flex items-end md:justify-center gap-1.5 md:gap-4 overflow-x-auto no-scrollbar -mx-2 px-2 md:mx-0 md:px-0 z-10 snap-x pt-0 min-h-[58px] md:min-h-[76px] pb-0 mt-1">
+              className="relative max-md:!hidden flex items-end md:justify-center gap-1.5 md:gap-4 overflow-x-auto no-scrollbar -mx-2 px-2 md:mx-0 md:px-0 z-10 snap-x pt-0 min-h-[58px] md:min-h-[76px] pb-0 mt-1">
               {categories.map((cat) => {
                 const isActive = activeCategory?._id === cat._id || activeCategory?.id === cat.id;
                 return (

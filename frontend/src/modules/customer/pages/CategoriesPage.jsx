@@ -1,222 +1,133 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Search, Sparkles } from 'lucide-react';
 import { customerApi } from '../services/customerApi';
 import { applyCloudinaryTransform, handleImageError, DEFAULT_CATEGORY_IMAGE } from '@/core/utils/imageUtils';
+import { useBlueTheme } from '../utils/useBlueTheme';
 
-const COLORS = [
-    "#F2EEE4", "#EFE7E2", "#EAF1F4", "#F0E8F2",
-    "#EAF4EC", "#F5F1E6", "#EEF2F6", "#F2EEF5"
-];
+const TINTS = ['bg-[#FDECEF]', 'bg-[#EAF2FF]', 'bg-[#FDEBF3]', 'bg-[#EAF1FF]', 'bg-[#EEF0FB]', 'bg-[#FFF2E2]', 'bg-[#E9F2FF]', 'bg-[#FFEDE6]'];
+
+const GRID = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3';
+
+/** Banner decoration: a shopping bag with its handle drawn above the body. */
+const Bag = ({ fill, handle, className }) => (
+    <svg aria-hidden="true" viewBox="0 0 48 56" className={className}>
+        <path d="M15 20V13a9 9 0 0 1 18 0v7" fill="none" stroke={handle} strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M6 18h36l4 34a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill={fill} />
+    </svg>
+);
 
 const CategoriesPage = () => {
     const navigate = useNavigate();
     const [groups, setGroups] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [columnsPerRow, setColumnsPerRow] = useState(() => {
-        if (typeof window === 'undefined') return 4;
-        if (window.innerWidth >= 1024) return 8;
-        if (window.innerWidth >= 768) return 6;
-        return 4;
-    });
-    const [flippedCategoryId, setFlippedCategoryId] = useState(null);
-
-    const fetchCategories = async () => {
-        setIsLoading(true);
-        try {
-            const res = await customerApi.getCategories({ tree: true });
-            if (res.data.success) {
-                const tree = res.data.results || res.data.result || [];
-                const formattedGroups = tree
-                    .filter((header) => (header.name || '').trim().toLowerCase() !== 'all' && header.status === 'active')
-                    .map((header, idx) => {
-                        const categories = (header.children || [])
-                            .filter(cat => cat.status === 'active')
-                            .map((cat, cIdx) => ({
-                            id: cat._id,
-                            name: cat.name,
-                            image: cat.image || "https://cdn.grofers.com/cdn-cgi/image/f=auto,fit=scale-down,q=70,metadata=none,w=270/layout-engine/2022-11/Slice-1_9.png",
-                            color: COLORS[(idx + cIdx) % COLORS.length]
-                        }));
-
-                        return {
-                            title: header.name,
-                            categories,
-                        };
-                    })
-                    .filter((group) => group.categories.length > 0);
-                setGroups(formattedGroups);
-            }
-        } catch (error) {
-            console.error("Error fetching categories:", error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    useBlueTheme();
 
     useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const res = await customerApi.getCategories({ tree: true });
+                if (res.data.success) {
+                    const tree = res.data.results || res.data.result || [];
+                    setGroups(
+                        tree
+                            .filter((header) => (header.name || '').trim().toLowerCase() !== 'all' && header.status === 'active')
+                            .map((header) => ({
+                                title: header.name,
+                                categories: (header.children || [])
+                                    .filter((cat) => cat.status === 'active')
+                                    .map((cat) => ({ id: cat._id, name: cat.name, image: cat.image || DEFAULT_CATEGORY_IMAGE })),
+                            }))
+                            .filter((group) => group.categories.length > 0)
+                    );
+                }
+            } catch (error) {
+                console.error('Error fetching categories:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
         fetchCategories();
     }, []);
 
-    useEffect(() => {
-        const updateColumnsPerRow = () => {
-            if (window.innerWidth >= 1024) setColumnsPerRow(8);
-            else if (window.innerWidth >= 768) setColumnsPerRow(6);
-            else setColumnsPerRow(4);
-        };
-        updateColumnsPerRow();
-        window.addEventListener('resize', updateColumnsPerRow);
-        return () => window.removeEventListener('resize', updateColumnsPerRow);
-    }, []);
-
-    const flipRows = useMemo(() => {
-        const rows = [];
-        groups.forEach((group, groupIndex) => {
-            const cats = group.categories || [];
-            const isLeftToRightGroup = groupIndex % 2 === 0;
-            for (let rowStart = 0; rowStart < cats.length; rowStart += columnsPerRow) {
-                const row = cats.slice(rowStart, rowStart + columnsPerRow);
-                const rowSequence = isLeftToRightGroup ? row : [...row].reverse();
-                const rowIds = rowSequence.map((category) => category.id).filter(Boolean);
-                if (rowIds.length) rows.push(rowIds);
-            }
-        });
-        return rows;
-    }, [groups, columnsPerRow]);
-
-    useEffect(() => {
-        if (!flipRows.length) {
-            setFlippedCategoryId(null);
-            return;
-        }
-
-        let isCancelled = false;
-        let activeTimer = null;
-        let settleTimer = null;
-        let rowCursor = 0;
-        const itemCursorByRow = new Array(flipRows.length).fill(0);
-
-        const FLIP_VISIBLE_MS = 620;
-        const GAP_BETWEEN_FLIPS_MS = 220;
-
-        const getNextFromRows = () => {
-            const totalRows = flipRows.length;
-            for (let tries = 0; tries < totalRows; tries += 1) {
-                const rowIndex = (rowCursor + tries) % totalRows;
-                const rowItems = flipRows[rowIndex] || [];
-                if (!rowItems.length) continue;
-                const itemIndex = itemCursorByRow[rowIndex] % rowItems.length;
-                const nextId = rowItems[itemIndex];
-                itemCursorByRow[rowIndex] = (itemIndex + 1) % rowItems.length;
-                rowCursor = (rowIndex + 1) % totalRows; // alternate to next row
-                return nextId;
-            }
-            return null;
-        };
-
-        const scheduleNextFlip = () => {
-            if (isCancelled) return;
-            activeTimer = setTimeout(() => {
-                if (isCancelled) return;
-                const nextId = getNextFromRows();
-                if (!nextId) return;
-                setFlippedCategoryId(nextId);
-
-                settleTimer = setTimeout(() => {
-                    if (isCancelled) return;
-                    setFlippedCategoryId(null);
-                    scheduleNextFlip();
-                }, FLIP_VISIBLE_MS);
-            }, GAP_BETWEEN_FLIPS_MS);
-        };
-
-        scheduleNextFlip();
-
-        return () => {
-            isCancelled = true;
-            if (activeTimer) clearTimeout(activeTimer);
-            if (settleTimer) clearTimeout(settleTimer);
-        };
-    }, [flipRows]);
+    let cardIndex = 0;
 
     return (
-        <div className="min-h-screen bg-white">
-            <header className="sticky top-0 z-50 bg-primary border-b border-primary-dark px-4 py-4 flex items-center justify-between shadow-md">
-                <div className="flex items-center gap-3">
+        <div className="min-h-screen bg-primary">
+            <header className="sticky top-0 z-50 bg-primary px-3 pt-3 pb-6">
+                <div className="max-w-[1280px] mx-auto flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            aria-label="Go back"
+                            onClick={() => navigate(-1)}
+                            className="p-1 hover:bg-white/10 rounded-full transition-colors">
+                            <ChevronLeft size={22} className="text-white" />
+                        </button>
+                        <h1 className="text-[17px] font-bold text-white tracking-tight">Categories</h1>
+                    </div>
                     <button
-                        onClick={() => navigate(-1)}
-                        className="p-1 hover:bg-white/10 rounded-full transition-colors"
-                    >
-                        <ChevronLeft size={24} className="text-white" />
+                        type="button"
+                        aria-label="Search products"
+                        onClick={() => navigate('/search')}
+                        className="p-1.5 hover:bg-white/10 rounded-full transition-colors">
+                        <Search size={20} className="text-white" />
                     </button>
-                    <h1 className="text-[18px] font-bold text-white tracking-tight">
-                        Categories
-                    </h1>
                 </div>
             </header>
-            <div className="max-w-[1280px] mx-auto px-4 pt-6 pb-20">
-                {groups.map((group, groupIdx) => (
-                    <div key={groupIdx} className="mb-6 animate-in fade-in slide-in-from-bottom-4 duration-500" style={{ animationDelay: `${groupIdx * 100}ms` }}>
-                        {/* Group Title */}
-                        <h2 className="text-xl md:text-2xl font-bold text-[#1A1A1A] mb-6 px-1">
-                            {group.title}
-                        </h2>
 
-                        {/* Categories Grid */}
-                        <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-8">
-                            {group.categories.map((category) => (
-                                <div key={category.id} className="flex flex-col group cursor-pointer">
-                                    <Link
-                                        to={`/category/${category.id}`}
-                                        className="block"
-                                    >
-                                        <div className="aspect-square mb-2 [perspective:1000px]">
-                                            <div
-                                                className="relative w-full h-full transition-transform duration-500 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] will-change-transform"
-                                                style={{
-                                                    transformStyle: 'preserve-3d',
-                                                    WebkitTransformStyle: 'preserve-3d',
-                                                    transform: flippedCategoryId === category.id ? 'rotateY(180deg)' : 'rotateY(0deg)'
-                                                }}
-                                            >
-                                                <div
-                                                    className="absolute inset-0 rounded-xl flex items-center justify-center shadow-sm overflow-hidden"
-                                                    style={{
-                                                        backgroundColor: category.color,
-                                                        transform: 'rotateY(0deg)',
-                                                        backfaceVisibility: 'hidden',
-                                                        WebkitBackfaceVisibility: 'hidden'
-                                                    }}
-                                                >
-                                                    <img
-                                                        src={applyCloudinaryTransform(category.image)}
-                                                        alt={category.name}
-                                                        loading="lazy"
-                                                        onError={(e) => handleImageError(e, DEFAULT_CATEGORY_IMAGE)}
-                                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                                    />
-                                                </div>
+            <div className="relative z-[51] -mt-3 min-h-screen rounded-t-3xl bg-[var(--home-tint-soft,#F6F9FF)]">
+                <div className="max-w-[1280px] mx-auto px-3 pt-3 pb-8">
+                    <div className="relative mb-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#DCEAFF] to-[#B9D4FF] px-4 py-4">
+                        <h2 className="text-[16px] font-bold text-[var(--home-ink,#0F1E3D)]">Explore All Categories</h2>
+                        <p className="mt-0.5 max-w-[190px] text-[12px] leading-snug text-slate-600">Shop from a wide range of products</p>
+                        <Bag fill="#FFC933" handle="#D99A00" className="absolute right-12 top-2 h-16 w-14 rotate-[-6deg]" />
+                        <Bag fill="#2F7BF0" handle="#1451B8" className="absolute right-3 bottom-1 h-14 w-12 rotate-[7deg]" />
+                        <Sparkles aria-hidden="true" className="absolute right-28 top-3 h-4 w-4 text-[#F5B301]" />
+                    </div>
 
-                                                <div
-                                                    className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#F6EFE4] via-[#EEE7F8] to-[#E7F1FB] text-slate-700 flex items-center justify-center p-2 text-center shadow-inner border border-white/70 overflow-hidden"
-                                                    style={{
-                                                        transform: 'rotateY(180deg)',
-                                                        backfaceVisibility: 'hidden',
-                                                        WebkitBackfaceVisibility: 'hidden'
-                                                    }}
-                                                >
-                                                    <span className="text-[10px] md:text-[12px] font-bold leading-tight">
-                                                        {category.name}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </Link>
-                                </div>
+                    {isLoading && (
+                        <div className={GRID}>
+                            {Array.from({ length: 6 }).map((_, i) => (
+                                <div key={i} className="h-32 rounded-2xl bg-slate-100 animate-pulse" />
                             ))}
                         </div>
-                    </div>
-                ))}
+                    )}
+
+                    {!isLoading && groups.length === 0 && (
+                        <p className="py-12 text-center text-sm text-slate-500">No categories available right now.</p>
+                    )}
+
+                    {groups.map((group) => (
+                        <section key={group.title} className="mb-5">
+                            <h2 className="mb-2 px-1 text-[15px] font-bold text-[var(--home-ink,#0F1E3D)]">{group.title}</h2>
+                            <div className={GRID}>
+                                {group.categories.map((category) => {
+                                    const tint = TINTS[cardIndex++ % TINTS.length];
+                                    return (
+                                        <Link
+                                            key={category.id}
+                                            to={`/category/${category.id}`}
+                                            className={`${tint} flex flex-col overflow-hidden rounded-2xl shadow-sm active:scale-95 transition-transform`}>
+                                            <div className="aspect-[16/10] w-full overflow-hidden">
+                                                <img
+                                                    src={applyCloudinaryTransform(category.image, 'f_auto,q_auto,w_400')}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    onError={(e) => handleImageError(e, DEFAULT_CATEGORY_IMAGE)}
+                                                    className="h-full w-full object-cover mix-blend-multiply"
+                                                />
+                                            </div>
+                                            <span className="flex min-h-[36px] items-center justify-center px-2 py-1 text-center text-[12px] font-bold leading-tight text-[var(--home-ink,#0F1E3D)]">
+                                                {category.name}
+                                            </span>
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    ))}
+                </div>
             </div>
         </div>
     );

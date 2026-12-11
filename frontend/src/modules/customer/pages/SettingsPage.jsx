@@ -39,7 +39,7 @@ const SettingsPage = () => {
     return (
         <div className="min-h-screen bg-white font-sans">
             {/* Top Green Header */}
-            <div className="bg-[#1A4516] pt-6 pb-12 px-6 text-white relative">
+            <div className="bg-[#0F4FBD] pt-6 pb-12 px-6 text-white relative">
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => navigate(-1)}
@@ -107,7 +107,7 @@ const SettingItem = ({ icon: Icon, label, value, hasToggle, activeToggle }) => {
             onClick={() => hasToggle && setIsOn(!isOn)}
         >
             <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-[#F5FBF5] flex items-center justify-center text-[#1A4516]">
+                <div className="h-8 w-8 rounded-lg bg-[#F6F9FF] flex items-center justify-center text-[#0F4FBD]">
                     <Icon size={16} />
                 </div>
                 <span className="font-semibold text-slate-800 text-sm">{label}</span>
@@ -116,7 +116,7 @@ const SettingItem = ({ icon: Icon, label, value, hasToggle, activeToggle }) => {
             <div className="flex items-center gap-2">
                 {value && <span className="text-slate-400 text-xs font-medium">{value}</span>}
                 {hasToggle ? (
-                    <div className={`w-10 h-6 rounded-full flex items-center px-1 transition-colors duration-300 ${isOn ? 'bg-[#1A4516]' : 'bg-slate-200'}`}>
+                    <div className={`w-10 h-6 rounded-full flex items-center px-1 transition-colors duration-300 ${isOn ? 'bg-[#0F4FBD]' : 'bg-slate-200'}`}>
                         <div className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-300 ${isOn ? 'translate-x-4' : 'translate-x-0'}`} />
                     </div>
                 ) : (
