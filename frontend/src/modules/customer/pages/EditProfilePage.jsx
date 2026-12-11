@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Phone, Mail, Camera, Save, Calendar } from 'lucide-react';
+import { ArrowLeft, User, Phone, Mail, Save, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useAuth } from '@core/context/AuthContext';
 import { customerApi } from '../services/customerApi';
+import ProfilePhotoPicker from '../components/profile/ProfilePhotoPicker';
 
 const EditProfilePage = () => {
     const navigate = useNavigate();
-    const { user, login } = useAuth();
+    const { user, refreshUser } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [formData, setFormData] = useState({
         name: user?.name || '',
@@ -26,11 +27,8 @@ const EditProfilePage = () => {
         e.preventDefault();
         setIsLoading(true);
         try {
-            const response = await customerApi.updateProfile(formData);
-            const updatedUser = response.data.result;
-
-            // Update local auth state
-            login({ ...user, ...updatedUser });
+            await customerApi.updateProfile(formData);
+            await refreshUser();
 
             toast.success('Profile updated successfully!');
             navigate('/profile');
@@ -53,18 +51,7 @@ const EditProfilePage = () => {
 
             <div className="max-w-xl mx-auto p-5">
 
-                {/* Profile Picture Upload */}
-                <div className="flex flex-col items-center mb-8">
-                    <div className="relative">
-                        <div className="h-28 w-28 rounded-full bg-[#F6F9FF] border-4 border-white shadow-md flex items-center justify-center overflow-hidden">
-                            <User size={48} className="text-[#0F4FBD]/50" />
-                        </div>
-                        <button className="absolute bottom-0 right-0 p-2 bg-[#0F4FBD] text-white rounded-full border-2 border-white shadow-sm hover:bg-[#0F4FBD] transition-colors">
-                            <Camera size={18} />
-                        </button>
-                    </div>
-                    <p className="mt-3 text-sm font-bold text-[#0F4FBD]">Change Photo</p>
-                </div>
+                <ProfilePhotoPicker />
 
                 {/* Edit Form */}
                 <form onSubmit={handleSubmit} className="space-y-5">

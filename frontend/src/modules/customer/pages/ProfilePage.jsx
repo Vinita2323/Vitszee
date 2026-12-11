@@ -55,8 +55,10 @@ const ProfilePage = () => {
                         </Link>
                     </div>
                     <div className="flex items-center gap-3.5">
-                        <div className="h-[68px] w-[68px] shrink-0 rounded-full bg-white flex items-center justify-center text-primary shadow-md">
-                            <User size={36} className="fill-current" />
+                        <div className="h-[68px] w-[68px] shrink-0 overflow-hidden rounded-full bg-white flex items-center justify-center text-primary shadow-md">
+                            {user?.avatar
+                                ? <img src={user.avatar} alt="" className="h-full w-full object-cover" />
+                                : <User size={36} className="fill-current" />}
                         </div>
                         <div className="min-w-0">
                             <h1 className="text-[20px] font-bold leading-tight truncate">Hi, {user?.name || 'Customer'}!</h1>

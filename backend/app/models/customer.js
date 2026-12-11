@@ -54,6 +54,11 @@ const userSchema = new mongoose.Schema(
             trim: true,
         },
 
+        avatar: {
+            type: String,
+            trim: true,
+        },
+
         bloodGroup: {
             type: String,
             trim: true,
