@@ -13,6 +13,28 @@ export function isDelhiverySameDay() {
 }
 
 /**
+ * DELHIVERY_LOCAL_COD_ONLY=true: in-city COD orders go to Delhivery Local, in-city prepaid
+ * orders stay on Delhivery courier, and no internal captains are used.
+ * Also needs DELHIVERY_LOCAL_ENABLED=true. Takes precedence over the two switches below.
+ */
+export function isDelhiveryLocalCodOnly() {
+  return String(process.env.DELHIVERY_LOCAL_COD_ONLY ?? "false").toLowerCase() === "true";
+}
+
+/** paymentMode is authoritative; the legacy payment.method is only used when it is missing. */
+export function isCodOrder(order) {
+  const mode = String(order?.paymentMode || "").toUpperCase();
+  if (mode) return mode === "COD";
+  return String(order?.payment?.method || "").toLowerCase() === "cash";
+}
+
+/** Whether dispatch may consider Delhivery Local for an order paid this way. */
+export function isLocalDispatchAllowed(order) {
+  if (isDelhiveryLocalCodOnly()) return isCodOrder(order);
+  return !isLocalCityCourierOnly();
+}
+
+/**
  * Business switch: while ON (default), every in-city (Ahmedabad) order - COD or prepaid - is delivered by
  * Delhivery courier. Neither internal captains nor Delhivery Local are used. Set
  * LOCAL_CITY_COURIER_ONLY=false to restore the previous routing (internal for COD, Local for prepaid).
@@ -82,7 +104,7 @@ export async function shouldRouteToInternalDelivery(orderId, orderDoc = null) {
   }
   if (!order) return false;
 
-  if (isDelhiverySameDay()) return false;
+  if (isDelhiverySameDay() || isDelhiveryLocalCodOnly()) return false;
 
   if (isLocalCityCourierOnly()) {
     logger.info(`[codRoutingService] Order #${orderId}: local-city courier-only is ON -> Delhivery courier (no internal captains)`);

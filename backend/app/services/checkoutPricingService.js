@@ -565,6 +565,7 @@ export async function buildCheckoutPricingSnapshot({
     sellerIds: sellerBreakdownEntries.map((entry) => entry.sellerId),
     address,
     estimatedTimeMins,
+    paymentMode,
   });
 
   return {

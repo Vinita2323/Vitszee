@@ -138,7 +138,11 @@ export async function getDelhiveryLocalConfig() {
     dbSettings.autoServiceabilityCheck !== false
   );
 
+  // 4-digit OTP the customer gives the rider at the door (proof of handover for COD).
+  const dropOtpEnabled = boolEnv("DELHIVERY_LOCAL_DROP_OTP", dbSettings.dropOtpEnabled !== false);
+
   return {
+    dropOtpEnabled,
     environment: isProduction ? "production" : "sandbox",
     isProduction,
     baseUrl,

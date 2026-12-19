@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import Shipment from "../../models/shipment.js";
 import Order from "../../models/order.js";
 import logger from "../logger.js";
@@ -18,6 +19,7 @@ import {
 } from "./delhiveryLocalErrors.js";
 import { getPincodeServiceability } from "../delhivery/delhiveryForwardService.js";
 import { cityStateFromPostal } from "../delhivery/delhiveryPincode.js";
+import { isDelhiveryLocalCodOnly, isCodOrder } from "../codRoutingService.js";
 import { syncOrderWithShipmentStatus } from "../delhivery/delhiveryOrderSync.js";
 import { isValidForwardStatusTransition } from "../delhivery/delhiveryStatusMapper.js";
 import { resolveSellerPickupDetails, ensureSellerPickupLocation } from "../delhivery/delhiveryWarehouseService.js";
@@ -226,11 +228,36 @@ export async function getLocalQuote({ pickupDetails, dropDetails, stopDetails = 
   return response.data?.data || response.data;
 }
 
+// A booking that is still waiting for Delhivery's answer (client timeout is 25s).
+const BOOKING_IN_PROGRESS_MS = 60 * 1000;
+
+/** Errors where Delhivery clearly refused, so no rider can have been booked. */
+const DEFINITE_REFUSALS = new Set([
+  "DELHIVERY_LOCAL_INVALID_REQUEST",
+  "DELHIVERY_LOCAL_CLIENT_VALIDATION",
+  "DELHIVERY_LOCAL_SERVICEABILITY",
+  "DELHIVERY_LOCAL_AUTH",
+  "DELHIVERY_LOCAL_CONFIG",
+  "DELHIVERY_LOCAL_ORDER_CREATION_FAILED",
+]);
+
+/** Picks the fare and turnaround for the requested vehicle out of a quote response. */
+function readQuote(quote, vehicleMode) {
+  const vehicle = (quote?.vehicles || []).find((v) => v?.type === vehicleMode);
+  if (!vehicle) return null;
+  const seconds = (v) => (Number(v) > 0 ? Number(v) : null);
+  return {
+    fare: Number(vehicle.fare?.amount) || null,
+    pickupTatSec: seconds(vehicle.tat?.pickupTat),
+    deliveryTatSec: seconds(vehicle.tat?.deliveryTat),
+  };
+}
+
 /**
  * Creates a Local (intracity / quick) delivery order with Delhivery.
  * Idempotent: an order with an existing live Local order returns that shipment.
  */
-export async function createLocalOrder(orderId) {
+export async function createLocalOrder(orderId, { rebook = false } = {}) {
   const config = await getDelhiveryLocalConfig();
   if (!config.hasCredentials) {
     throw new DelhiveryLocalConfigError(
@@ -245,15 +272,38 @@ export async function createLocalOrder(orderId) {
 
   if (!order) throw new DelhiveryLocalInvalidRequestError(`Order #${orderId} not found.`);
 
+  const state = [order.status, order.workflowStatus].map((v) => String(v || "").toUpperCase());
+  if (state.some((v) => ["CANCELLED", "DELIVERED", "CREATED", "SELLER_PENDING"].includes(v))) {
+    throw new DelhiveryLocalInvalidRequestError(`Order #${orderId} is not waiting for delivery.`);
+  }
+  if (String(order.paymentMode || "").toUpperCase() === "PENDING") {
+    throw new DelhiveryLocalInvalidRequestError(`Order #${orderId} has no payment method yet.`);
+  }
+  if (isDelhiveryLocalCodOnly() && !isCodOrder(order)) {
+    throw new DelhiveryLocalInvalidRequestError("Delhivery Local is set to Cash on Delivery orders only.");
+  }
+
   const existingShipment = await Shipment.findOne({ internalOrderId: orderId, providerType: "forward" });
-  if (existingShipment && [...LIVE_LOCAL_STATUSES, "DELIVERED"].includes(existingShipment.shipmentStatus)) {
-    logger.info(`[DelhiveryLocal] Order #${orderId} already has a live Local order (${existingShipment.awbNumber})`);
+  // A courier parcel that is ready to dispatch is as live as a booked rider.
+  if (existingShipment && [...LIVE_LOCAL_STATUSES, "DISPATCH_READY", "DELIVERED"].includes(existingShipment.shipmentStatus)) {
+    logger.info(`[DelhiveryLocal] Order #${orderId} already has a live shipment (${existingShipment.awbNumber})`);
     return existingShipment;
   }
-  if (existingShipment && existingShipment.shipmentStatus === "CANCELLED") {
+  if (existingShipment?.shipmentStatus === "CANCELLED" && !rebook) {
     throw new DelhiveryLocalInvalidRequestError(
       `Order #${orderId} already has a cancelled Local order (${existingShipment.awbNumber || "n/a"}); it cannot be re-dispatched automatically.`
     );
+  }
+  if (existingShipment?.bookingUncertain && !rebook) {
+    throw new DelhiveryLocalInvalidRequestError(
+      `Delhivery did not confirm the last booking for #${orderId}. Check the Delhivery panel before booking again.`
+    );
+  }
+  if (
+    existingShipment?.shipmentStatus === "PENDING" &&
+    Date.now() - new Date(existingShipment.updatedAt || 0).getTime() < BOOKING_IN_PROGRESS_MS
+  ) {
+    throw new DelhiveryLocalInvalidRequestError(`A rider booking for #${orderId} is already in progress.`);
   }
 
   const seller = order.seller || {};
@@ -273,14 +323,14 @@ export async function createLocalOrder(orderId) {
     logger.warn(`[DelhiveryLocal] Could not ensure seller pickup location for #${orderId}: ${err.message}`);
   }
 
-  const isCod =
-    String(order.paymentMode || "").toUpperCase() === "COD" ||
-    String(order.payment?.method || "").toLowerCase() === "cash";
+  const isCod = isCodOrder(order);
+  const vehicleMode = resolveVehicleMode(order, config);
+  let quoted = null;
 
   // Optional serviceability pre-check via the quote endpoint.
   if (config.autoServiceabilityCheck) {
     try {
-      await getLocalQuote({
+      const quote = await getLocalQuote({
         pickupDetails: { address1: pickupDetails.address1, city: pickupDetails.city, state: pickupDetails.state, pinCode: pickupDetails.pinCode, geoLocation: pickupDetails.geoLocation },
         dropDetails: { address1: dropDetails.address1, city: dropDetails.city, state: dropDetails.state, pinCode: dropDetails.pinCode, geoLocation: dropDetails.geoLocation },
         customerDetails: {
@@ -289,6 +339,7 @@ export async function createLocalOrder(orderId) {
           phoneNumber: dropDetails.contactDetails.phoneNumber,
         },
       });
+      quoted = readQuote(quote, vehicleMode);
     } catch (err) {
       if (err.code === "DELHIVERY_LOCAL_SERVICEABILITY") {
         order.deliveryProvider = "delhivery";
@@ -331,17 +382,54 @@ export async function createLocalOrder(orderId) {
         longitude: dropDetails.geoLocation ? Number(dropDetails.geoLocation.longitude) : undefined,
       },
     });
+  if (existingShipment) {
+    // Starting a fresh booking: nothing from the earlier attempt may carry over.
+    shipment.shipmentStatus = "PENDING";
+    shipment.awbNumber = undefined;
+    shipment.rider = undefined;
+    shipment.trackingUrl = undefined;
+    shipment.failureReason = null;
+    shipment.bookingUncertain = false;
+    shipment.cancelledAt = undefined;
+    shipment.failedAt = undefined;
+    order.awbNumber = null;
+  }
+  // One OTP per booking, shown only to the customer.
+  const dropOtp = config.dropOtpEnabled ? String(crypto.randomInt(0, 10000)).padStart(4, "0") : null;
+  shipment.deliveryOtpEnabled = Boolean(dropOtp);
+  shipment.deliveryOtp = dropOtp;
+  if (dropOtp) dropDetails.otpValue = dropOtp;
+
+  if (quoted) {
+    const customerFee = Number(order.paymentBreakdown?.deliveryFeeCharged ?? order.pricing?.deliveryFee ?? 0) || 0;
+    const tatSec = (quoted.pickupTatSec || 0) + (quoted.deliveryTatSec || 0);
+    shipment.serviceabilityDetails = {
+      quote: { ...quoted, customerFee },
+      checkedAt: new Date(),
+      ...(tatSec ? { estimatedDeliveryTime: new Date(Date.now() + tatSec * 1000) } : {}),
+    };
+    if (quoted.fare > customerFee) {
+      logger.warn("[DelhiveryLocal] Delhivery fare is higher than the delivery fee charged", {
+        orderId,
+        fare: quoted.fare,
+        customerFee,
+      });
+    }
+  }
   await shipment.save();
 
   const payload = {
     clientReferenceOrderId: String(order.orderId),
     serviceType: "local",
-    vehicleMode: resolveVehicleMode(order, config),
+    vehicleMode,
     paymentType: isCod ? "COD" : "PrePaid",
     pickupDetails,
     dropDetails,
     itemDetails: resolveItemDetails(order),
     metadata: { readyToShip: config.readyToShip },
+    ...(dropOtp
+      ? { dropOtpConfig: { otpEnable: true, otpType: "CLIENT_GENERATED", otpValue: dropOtp } }
+      : {}),
     ...(order.deliveryInstructions ? { deliveryInstructions: str(order.deliveryInstructions, 200) } : {}),
   };
 
@@ -378,6 +466,7 @@ export async function createLocalOrder(orderId) {
     await shipment.save();
 
     order.deliveryProvider = "delhivery";
+    order.deliveryMode = "quick";
     order.awbNumber = String(crn);
     order.deliveryFailureReason = null;
     if (order.workflowStatus === "SELLER_ACCEPTED" || order.workflowStatus === "DELIVERY_SEARCH") {
@@ -398,6 +487,8 @@ export async function createLocalOrder(orderId) {
     shipment.failedAt = new Date();
     shipment.failureReason = err.message;
     shipment.lastProviderResponse = err.details || { error: err.message };
+    // Timeouts, network drops and 5xx may still have created the order at Delhivery.
+    shipment.bookingUncertain = !DEFINITE_REFUSALS.has(err.code);
     await shipment.save();
 
     order.deliveryProvider = "delhivery";
@@ -549,21 +640,136 @@ export async function applyLocalFulfilment(shipment, { fulfilmentStatus, orderSt
     });
   }
 
-  if (trackingUrl) {
-    shipment.trackingUrl = trackingUrl;
-    shipment.serviceabilityDetails = { ...(shipment.serviceabilityDetails || {}), quote: { trackingUrl } };
-  }
+  if (trackingUrl) shipment.trackingUrl = trackingUrl;
   shipment.lastProviderResponse = raw || shipment.lastProviderResponse;
   shipment.lastProviderSyncAt = now;
   await shipment.save();
 
-  if (reached) {
+  const transitioned = Boolean(reached) && reached !== prevStatus;
+  if (reached === "CANCELLED") {
+    // Delhivery dropping the rider (none found, etc.) must not cancel the customer's order.
+    // Our own cancellations are already CANCELLED here, so they are not "transitioned".
+    if (transitioned) await holdOrderForAdmin(shipment, providerText);
+  } else if (reached) {
     await syncOrderWithShipmentStatus(shipment, reached, { rawStatus: providerText });
   }
+  if (reached === "DELIVERED") await recordCodDue(shipment);
 
-  const transitioned = Boolean(reached) && reached !== prevStatus;
-  await emitQuickDeliveryUpdate(shipment, { reached, providerText, transitioned });
+  // A held order is not cancelled, so do not tell the customer or seller that it is.
+  const held = reached === "CANCELLED" && transitioned;
+  await emitQuickDeliveryUpdate(shipment, { reached: held ? null : reached, providerText, transitioned, held });
   return reached;
+}
+
+/** Keeps the order open and flags it, so an admin can rebook, send by courier or cancel. */
+async function holdOrderForAdmin(shipment, providerText) {
+  const reason = `Delhivery cancelled the rider booking (${providerText || "cancelled"}). Admin action needed.`;
+  const order = await Order.findOneAndUpdate(
+    {
+      orderId: shipment.internalOrderId,
+      status: { $nin: ["delivered", "cancelled"] },
+    },
+    { $set: { deliveryFailureReason: reason } },
+    { new: true }
+  );
+  if (order) logger.warn(`[DelhiveryLocal] Order #${shipment.internalOrderId} held for admin: ${reason}`);
+}
+
+/** Records the cash Delhivery now owes us for a delivered COD order (once). */
+async function recordCodDue(shipment) {
+  if (shipment.codRemittance?.status) return;
+  const order = await Order.findOne({ orderId: shipment.internalOrderId })
+    .select("paymentMode payment paymentBreakdown pricing")
+    .lean();
+  if (!order || !isCodOrder(order)) return;
+  const amount = Number(order.paymentBreakdown?.grandTotal ?? order.pricing?.total ?? 0) || 0;
+  shipment.codRemittance = { amount, status: "PENDING", dueAt: new Date() };
+  await shipment.save();
+}
+
+/** Admin confirms Delhivery has paid the cash for one order. */
+export async function markLocalCodReceived(orderId, { reference = "", receivedBy = "" } = {}) {
+  const shipment = await Shipment.findOneAndUpdate(
+    { internalOrderId: orderId, providerType: "forward", "codRemittance.status": "PENDING" },
+    {
+      $set: {
+        "codRemittance.status": "RECEIVED",
+        "codRemittance.receivedAt": new Date(),
+        "codRemittance.receivedBy": String(receivedBy),
+        "codRemittance.reference": str(reference, 100),
+      },
+    },
+    { new: true }
+  );
+  if (!shipment) throw new DelhiveryLocalInvalidRequestError(`No pending COD amount for #${orderId}.`);
+  return shipment;
+}
+
+/** Held orders and COD money, for the admin page. */
+export async function getLocalAdminOverview() {
+  const fields = "internalOrderId awbNumber shipmentStatus failureReason bookingUncertain codRemittance deliveredAt updatedAt";
+  const local = { providerType: "forward", deliveryProvider: "delhivery" };
+
+  // Failed bookings have no CRN, so they are found through the order's Local lane.
+  const stopped = await Shipment.find({ ...local, shipmentStatus: { $in: ["CANCELLED", "FAILED"] } })
+    .sort({ updatedAt: -1 })
+    .limit(200)
+    .select(fields)
+    .lean();
+  const open = await Order.find({
+    orderId: { $in: stopped.map((s) => s.internalOrderId) },
+    status: { $nin: ["delivered", "cancelled"] },
+    deliveryMode: "quick",
+  })
+    .select("orderId deliveryFailureReason")
+    .lean();
+  const openById = new Map(open.map((o) => [o.orderId, o]));
+  const needsAction = stopped
+    .filter((s) => openById.has(s.internalOrderId))
+    .map((s) => ({ ...s, reason: openById.get(s.internalOrderId).deliveryFailureReason || s.failureReason }));
+
+  const cod = (status) =>
+    Shipment.find({ ...local, "codRemittance.status": status }).sort({ updatedAt: -1 }).limit(200).select(fields).lean();
+  const [codPending, codReceived] = await Promise.all([cod("PENDING"), cod("RECEIVED")]);
+  const total = (rows) => rows.reduce((sum, r) => sum + (Number(r.codRemittance?.amount) || 0), 0);
+
+  return {
+    needsAction,
+    codPending,
+    codReceived,
+    totals: { pending: total(codPending), received: total(codReceived) },
+  };
+}
+
+const LOCAL_SYNC_AFTER_MS = 2 * 60 * 1000;
+
+/** Safety net for missed webhooks: refreshes live Local orders that have gone quiet. */
+export async function reconcileStaleLocalShipments(batchLimit = 50) {
+  const config = await getDelhiveryLocalConfig();
+  if (!config.hasCredentials) return { reconciled: 0, skipped: true };
+
+  const stale = new Date(Date.now() - LOCAL_SYNC_AFTER_MS);
+  const shipments = await Shipment.find({
+    deliveryProvider: "delhivery",
+    providerType: "forward",
+    shipmentStatus: { $in: LIVE_LOCAL_STATUSES },
+    awbNumber: /^CRN/i,
+    $or: [{ lastProviderSyncAt: { $lt: stale } }, { lastProviderSyncAt: null }],
+  })
+    .limit(batchLimit)
+    .lean();
+
+  let reconciled = 0;
+  for (const s of shipments) {
+    try {
+      await trackLocalOrder(s.awbNumber);
+      reconciled++;
+    } catch (err) {
+      await Shipment.updateOne({ _id: s._id }, { $set: { lastProviderSyncAt: new Date() } }).catch(() => {});
+      logger.warn(`[DelhiveryLocal Reconciliation] Failed to sync #${s.internalOrderId}: ${err.message}`);
+    }
+  }
+  return { reconciled, total: shipments.length };
 }
 
 /** Rider details safe to show the seller and customer. */
@@ -585,7 +791,7 @@ function sanitizeRider(r) {
  * key transitions. Delivered/cancelled notifications are handled by the shared
  * order sync, so here we only add rider-assigned / reached-shop / picked-up.
  */
-async function emitQuickDeliveryUpdate(shipment, { reached, providerText, transitioned }) {
+async function emitQuickDeliveryUpdate(shipment, { reached, providerText, transitioned, held = false }) {
   let order = null;
   try {
     order = await Order.findOne({ orderId: shipment.internalOrderId })
@@ -596,15 +802,15 @@ async function emitQuickDeliveryUpdate(shipment, { reached, providerText, transi
   }
   if (!order) return;
 
-  const rider = sanitizeRider(shipment.rider);
+  const rider = held ? null : sanitizeRider(shipment.rider);
   const customerId = order.customer?.toString?.() || order.customer || null;
   const sellerId = order.seller?.toString?.() || order.seller || null;
   const payload = {
     orderId: order.orderId,
     provider: "delhivery-local",
     deliveryType: "quick",
-    shipmentStatus: shipment.shipmentStatus,
-    statusLabel: localStatusLabel(providerText),
+    shipmentStatus: held ? "PENDING" : shipment.shipmentStatus,
+    statusLabel: held ? "Arranging delivery" : localStatusLabel(providerText),
     rider,
     trackingUrl: shipment.trackingUrl || null,
     at: new Date().toISOString(),

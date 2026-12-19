@@ -65,6 +65,11 @@ export function mapLocalStatus(fulfilmentStatus, orderStatus = "") {
   }
 }
 
+/** Delhivery Local order ids are "CRN..."; courier waybills are numeric. */
+export function isLocalAwb(awbNumber) {
+  return /^CRN/i.test(String(awbNumber || ""));
+}
+
 // Valid vehicle modes per the contract.
 export const LOCAL_VEHICLE_MODES = ["2-wheeler", "3-wheeler", "tata-ace", "mini-3w", "8ft-pickup"];
 

@@ -23,6 +23,8 @@ import {
   triggerLocalCancellation,
   syncLocalTracking,
   handleLocalWebhook,
+  getLocalOverviewHandler,
+  markCodReceivedHandler,
 } from "../controller/delhiveryLocalController.js";
 import { verifyToken, allowRoles } from "../middleware/authMiddleware.js";
 
@@ -43,6 +45,8 @@ router.post("/local/orders/:orderId/create", verifyToken, allowRoles("admin", "s
 router.post("/local/orders/:orderId/confirm", verifyToken, allowRoles("admin"), confirmLocalOrderHandler);
 router.post("/local/orders/:orderId/cancel", verifyToken, allowRoles("admin"), triggerLocalCancellation);
 router.post("/local/orders/:orderId/sync", verifyToken, allowRoles("admin"), syncLocalTracking);
+router.get("/local/overview", verifyToken, allowRoles("admin"), getLocalOverviewHandler);
+router.post("/local/orders/:orderId/cod-received", verifyToken, allowRoles("admin"), markCodReceivedHandler);
 
 // ── Unified Tracking (Customer, Seller, Admin) ──
 router.get("/track/:identifier", verifyToken, trackShipmentUnified);

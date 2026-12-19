@@ -1,5 +1,5 @@
 import Seller from "../models/seller.js";
-import { isDelhiverySameDay } from "./codRoutingService.js";
+import { isDelhiverySameDay, isDelhiveryLocalCodOnly } from "./codRoutingService.js";
 import { getDelhiveryLocalConfig } from "./delhiveryLocal/delhiveryLocalConfig.js";
 import { evaluateLocalEligibility } from "./delhiveryLocal/delhiveryLocalRouting.js";
 
@@ -41,7 +41,8 @@ export function formatCourierEta() {
  * Exactly the gate dispatch routes on — the same function, not a copy — so what
  * checkout promises and what the order is actually dispatched as can never disagree.
  */
-export async function isQuickEligible({ seller, address, config = null } = {}) {
+export async function isQuickEligible({ seller, address, config = null, paymentMode = null } = {}) {
+  if (isDelhiveryLocalCodOnly() && paymentMode && String(paymentMode).toUpperCase() !== "COD") return false;
   const cfg = config || (await getDelhiveryLocalConfig());
   if (!cfg.enabled || !cfg.hasCredentials || !seller) return false;
   return evaluateLocalEligibility({ seller, address, config: cfg }).eligible;
@@ -51,7 +52,7 @@ export async function isQuickEligible({ seller, address, config = null } = {}) {
  * The display payload every surface (customer app, seller panel) renders, so the
  * wording and units are always consistent.
  */
-export function deliveryDisplay(mode, estimatedTimeMins = null) {
+export function deliveryDisplay(mode, estimatedTimeMins = null, { paymentMode = null } = {}) {
   if (mode === "quick" && isDelhiverySameDay()) {
     return {
       mode: "quick",
@@ -59,6 +60,20 @@ export function deliveryDisplay(mode, estimatedTimeMins = null) {
       etaText: "Same day",
       subtitle: "Delhivery same-day delivery",
       badge: "Same day",
+    };
+  }
+  if (mode === "quick" && isDelhiveryLocalCodOnly()) {
+    // Rider booking + pickup + drive takes longer than the in-house captain estimate.
+    const floor = Number(process.env.DELHIVERY_LOCAL_ETA_MINUTES) || 45;
+    const minutes = Math.max(floor, Math.ceil(Number(estimatedTimeMins) || 0) + 15);
+    return {
+      mode: "quick",
+      isQuick: true,
+      // Listings do not know the payment method yet, so they must say quick is COD only.
+      etaText: paymentMode ? formatQuickEta(minutes) : `${formatQuickEta(minutes)} (COD)`,
+      etaMinutes: minutes,
+      subtitle: "Same-city delivery on Cash on Delivery",
+      badge: "Express",
     };
   }
   if (mode === "quick") {
@@ -110,7 +125,7 @@ export async function resolveDeliveryEstimateForSellers(args = {}) {
   return withTimeout(resolveDeliveryEstimateForSellersUnguarded(args), null);
 }
 
-async function resolveDeliveryEstimateForSellersUnguarded({ sellerIds = [], address = {}, estimatedTimeMins = null } = {}) {
+async function resolveDeliveryEstimateForSellersUnguarded({ sellerIds = [], address = {}, estimatedTimeMins = null, paymentMode = null } = {}) {
   const ids = [...new Set(sellerIds.map(String).filter(Boolean))];
   if (!ids.length) return deliveryDisplay("courier", estimatedTimeMins);
   const config = await getDelhiveryLocalConfig();
@@ -123,11 +138,11 @@ async function resolveDeliveryEstimateForSellersUnguarded({ sellerIds = [], addr
   if (docs.length !== ids.length) return deliveryDisplay("courier", estimatedTimeMins);
   for (const doc of docs) {
     // eslint-disable-next-line no-await-in-loop
-    if (!(await isQuickEligible({ seller: doc, address, config }))) {
+    if (!(await isQuickEligible({ seller: doc, address, config, paymentMode }))) {
       return deliveryDisplay("courier", estimatedTimeMins);
     }
   }
-  return deliveryDisplay("quick", estimatedTimeMins);
+  return deliveryDisplay("quick", estimatedTimeMins, { paymentMode });
 }
 
 /**

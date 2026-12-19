@@ -1,12 +1,39 @@
-import React from 'react';
-import { Facebook, Twitter, Instagram, Youtube, Mail, MapPin, Phone } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Facebook, Twitter, Instagram, Youtube, Mail, Phone } from 'lucide-react';
 import Logo from '@/assets/LogoVitszee.png';
 import { useSettings } from '@core/context/SettingsContext';
+import { customerApi } from '../../services/customerApi';
+
+const QUICK_LINKS = [
+    { label: 'Home', to: '/' },
+    { label: 'About Us', to: '/about' },
+    { label: 'Shop', to: '/categories' },
+    { label: 'Contact', to: '/support' },
+];
+
+const FooterLink = ({ to, children }) => (
+    <li>
+        <Link to={to} className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white">
+            <span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>{children}
+        </Link>
+    </li>
+);
 
 const Footer = () => {
     const { settings } = useSettings();
     const logoUrl = "/LogoVitszee.png";
     const themeBlue = "#1A8CFF";
+    const [categories, setCategories] = useState([]);
+
+    useEffect(() => {
+        customerApi.getCategories()
+            .then((res) => {
+                const list = res.data?.results || res.data?.result || [];
+                setCategories(list.filter((c) => c.type === 'category' && c.status === 'active').slice(0, 5));
+            })
+            .catch((error) => console.error('Error fetching footer categories:', error));
+    }, []);
 
     return (
         <footer
@@ -51,11 +78,7 @@ const Footer = () => {
                             <span className="h-1 w-4 hidden md:block" style={{ backgroundColor: themeBlue }}></span> Quick Links
                         </h3>
                         <ul className="space-y-2 md:space-y-4">
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Home</a></li>
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>About Us</a></li>
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Shop</a></li>
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Blogs</a></li>
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Contact</a></li>
+                            {QUICK_LINKS.map((link) => <FooterLink key={link.label} to={link.to}>{link.label}</FooterLink>)}
                         </ul>
                     </div>
 
@@ -65,11 +88,8 @@ const Footer = () => {
                             <span className="h-1 w-4 hidden md:block" style={{ backgroundColor: themeBlue }}></span> Categories
                         </h3>
                         <ul className="space-y-2 md:space-y-4">
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Fruits & Vegetables</a></li>
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Dairy Products</a></li>
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Meat & Fish</a></li>
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Bakery & Snacks</a></li>
-                            <li><a href="#" className="hover:text-sky-200 transition-colors md:text-base md:font-semibold flex items-center group text-white"><span className="hidden md:block w-0 h-px bg-white group-hover:w-4 group-hover:mr-2 transition-all"></span>Beverages</a></li>
+                            {categories.map((cat) => <FooterLink key={cat._id} to={`/category/${cat._id}`}>{cat.name}</FooterLink>)}
+                            <FooterLink to="/categories">All Categories</FooterLink>
                         </ul>
                     </div>
 
@@ -79,20 +99,19 @@ const Footer = () => {
                             <span className="h-1 w-4 hidden md:block" style={{ backgroundColor: themeBlue }}></span> Contact Us
                         </h3>
                         <ul className="space-y-4 md:space-y-6">
-                            <li className="flex items-start gap-3 md:gap-5 group">
-                                <div className="hidden md:flex h-12 w-12 rounded-xl bg-white/10 items-center justify-center text-white transition-all shrink-0 group-hover:opacity-90"><MapPin size={22} /></div>
-                                <MapPin className="mt-1 shrink-0 md:hidden" size={18} style={{ color: themeBlue }} />
-                                <span className="md:text-base text-white md:pt-1 font-medium">{settings?.address || '—'}</span>
-                            </li>
                             <li className="flex items-center gap-3 md:gap-5 group">
                                 <div className="hidden md:flex h-12 w-12 rounded-xl bg-white/10 items-center justify-center text-white transition-all shrink-0 group-hover:opacity-90"><Phone size={22} /></div>
                                 <Phone className="shrink-0 md:hidden" size={18} style={{ color: themeBlue }} />
-                                <span className="md:text-base text-white font-medium">{settings?.supportPhone || '—'}</span>
+                                {settings?.supportPhone
+                                    ? <a href={`tel:${settings.supportPhone}`} className="md:text-base text-white font-medium hover:text-sky-200 transition-colors">{settings.supportPhone}</a>
+                                    : <span className="md:text-base text-white font-medium">—</span>}
                             </li>
                             <li className="flex items-center gap-3 md:gap-5 group">
                                 <div className="hidden md:flex h-12 w-12 rounded-xl bg-white/10 items-center justify-center text-white transition-all shrink-0 group-hover:opacity-90"><Mail size={22} /></div>
                                 <Mail className="shrink-0 md:hidden" size={18} style={{ color: themeBlue }} />
-                                <span className="md:text-base text-white font-medium">{settings?.supportEmail || '—'}</span>
+                                {settings?.supportEmail
+                                    ? <a href={`mailto:${settings.supportEmail}`} className="md:text-base text-white font-medium hover:text-sky-200 transition-colors">{settings.supportEmail}</a>
+                                    : <span className="md:text-base text-white font-medium">—</span>}
                             </li>
                         </ul>
                     </div>
@@ -101,8 +120,8 @@ const Footer = () => {
                 <div className="border-t border-white/10 mt-12 pt-8 text-center text-sm md:flex md:justify-between md:text-left md:mt-24 md:pt-12">
                     <p className="md:text-base text-white/60">&copy; {new Date().getFullYear()} {settings?.appName || 'App'}. All rights reserved.</p>
                     <div className="flex gap-6 justify-center md:justify-end mt-4 md:mt-0 md:gap-12">
-                        <a href="#" className="hover:text-sky-200 md:text-base text-white/60 transition-all">Privacy Policy</a>
-                        <a href="#" className="hover:text-sky-200 md:text-base text-white/60 transition-all">Terms of Service</a>
+                        <Link to="/privacy" className="hover:text-sky-200 md:text-base text-white/60 transition-all">Privacy Policy</Link>
+                        <Link to="/terms" className="hover:text-sky-200 md:text-base text-white/60 transition-all">Terms of Service</Link>
                     </div>
                 </div>
             </div>

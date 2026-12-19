@@ -193,6 +193,17 @@ const shipmentSchema = new mongoose.Schema(
       default: null,
     },
     lastProviderSyncAt: Date,
+    // Delhivery Local: the create call got no clear answer, so a rider may exist.
+    bookingUncertain: Boolean,
+    // Delhivery Local COD: cash the rider collected and Delhivery owes us. No defaults.
+    codRemittance: {
+      amount: Number,
+      status: { type: String, enum: ["PENDING", "RECEIVED"] },
+      dueAt: Date,
+      receivedAt: Date,
+      receivedBy: String,
+      reference: String,
+    },
     retryCount: {
       type: Number,
       default: 0,

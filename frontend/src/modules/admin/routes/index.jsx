@@ -64,6 +64,7 @@ const SellerTransactions = React.lazy(
   () => import("../pages/SellerTransactions"),
 );
 const CashCollection = React.lazy(() => import("../pages/CashCollection"));
+const DelhiveryLocal = React.lazy(() => import("../pages/DelhiveryLocal"));
 const CaptainDeposits = React.lazy(() => import("../pages/CaptainDeposits"));
 const CustomerManagement = React.lazy(
   () => import("../pages/CustomerManagement"),
@@ -186,6 +187,12 @@ const navItems = [
     color: "green",
   },
   {
+    label: "Delhivery Same-City",
+    path: "/admin/delhivery-local",
+    icon: Truck,
+    color: "green",
+  },
+  {
     label: "Captain Deposits",
     path: "/admin/captain-deposits",
     icon: Landmark,
@@ -293,6 +300,7 @@ const AdminRoutes = () => {
         <Route path="/withdrawals" element={<WithdrawalRequests />} />
         <Route path="/seller-transactions" element={<SellerTransactions />} />
         <Route path="/cash-collection" element={<CashCollection />} />
+        <Route path="/delhivery-local" element={<DelhiveryLocal />} />
         <Route path="/captain-deposits" element={<CaptainDeposits />} />
         <Route path="/customers" element={<CustomerManagement />} />
         <Route path="/customers/:id" element={<CustomerDetail />} />

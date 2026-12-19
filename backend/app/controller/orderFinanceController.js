@@ -24,6 +24,7 @@ import { proceedToDeliverySearch } from "../services/orderWorkflowService.js";
 import { WORKFLOW_STATUS } from "../constants/orderWorkflow.js";
 import { ORDER_PAYMENT_STATUS } from "../constants/finance.js";
 import { createPaymentOrderForOrderRef } from "../services/paymentService.js";
+import { isDelhiveryLocalCodOnly } from "../services/codRoutingService.js";
 
 export const selectPaymentMethod = async (req, res) => {
   try {
@@ -102,7 +103,10 @@ export const previewCheckoutFinance = async (req, res) => {
       couponId: payload.couponId || null,
       customerId: req.user?.id || null,
       // Courier shipping is quoted per payment type (COD includes Delhivery COD charges).
-      paymentMode: payload.paymentMode,
+      // The app previews with PENDING but places COD. When same-city delivery is COD-only,
+      // preview as COD so the fee and ETA shown are the ones the order will actually get.
+      paymentMode:
+        payload.paymentMode === "PENDING" && isDelhiveryLocalCodOnly() ? "COD" : payload.paymentMode,
     });
 
     const sellerBreakdowns = pricingSnapshot.sellerBreakdownEntries.map((entry) => ({

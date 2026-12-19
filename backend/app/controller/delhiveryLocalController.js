@@ -1,4 +1,5 @@
 import Setting from "../models/setting.js";
+import Order from "../models/order.js";
 import handleResponse from "../utils/helper.js";
 import logger from "../services/logger.js";
 import {
@@ -12,6 +13,8 @@ import {
   confirmLocalOrder,
   cancelLocalOrder,
   trackLocalOrder,
+  getLocalAdminOverview,
+  markLocalCodReceived,
 } from "../services/delhiveryLocal/delhiveryLocalService.js";
 import { processLocalWebhook } from "../services/delhiveryLocal/delhiveryLocalWebhookService.js";
 
@@ -134,7 +137,13 @@ export const getLocalQuoteHandler = async (req, res) => {
 /** POST /api/delhivery/local/orders/:orderId/create (Admin/Seller) */
 export const triggerLocalOrderCreation = async (req, res) => {
   try {
-    const shipment = await createLocalOrder(req.params.orderId);
+    const isAdmin = req.user?.role === "admin";
+    if (!isAdmin) {
+      const owned = await Order.exists({ orderId: req.params.orderId, seller: req.user?.id });
+      if (!owned) return handleResponse(res, 404, "Order not found");
+    }
+    // Only an admin may replace a cancelled or unconfirmed booking.
+    const shipment = await createLocalOrder(req.params.orderId, { rebook: isAdmin && req.body?.rebook === true });
     return handleResponse(res, 200, "Delhivery Local order created", {
       orderId: shipment.awbNumber,
       shipmentStatus: shipment.shipmentStatus,
@@ -173,6 +182,28 @@ export const syncLocalTracking = async (req, res) => {
     return handleResponse(res, 200, "Delhivery Local tracking synced", result);
   } catch (err) {
     return handleResponse(res, err.httpStatus || 502, err.message, { code: err.code });
+  }
+};
+
+/** GET /api/delhivery/local/overview (Admin): held orders and COD owed by Delhivery. */
+export const getLocalOverviewHandler = async (req, res) => {
+  try {
+    return handleResponse(res, 200, "Delhivery Local overview", await getLocalAdminOverview());
+  } catch (err) {
+    return handleResponse(res, 500, err.message);
+  }
+};
+
+/** POST /api/delhivery/local/orders/:orderId/cod-received (Admin) */
+export const markCodReceivedHandler = async (req, res) => {
+  try {
+    const shipment = await markLocalCodReceived(req.params.orderId, {
+      reference: req.body?.reference,
+      receivedBy: req.user?.id,
+    });
+    return handleResponse(res, 200, "COD marked as received", { codRemittance: shipment.codRemittance });
+  } catch (err) {
+    return handleResponse(res, err.httpStatus || 500, err.message, { code: err.code });
   }
 };
 

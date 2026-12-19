@@ -19,7 +19,8 @@ export async function reconcileStaleShipments(batchLimit = 50) {
     deliveryProvider: "delhivery",
     providerType: "forward",
     shipmentStatus: { $in: LIVE_FORWARD_STATUSES },
-    awbNumber: { $nin: [null, ""] },
+    // Local (CRN) orders have their own checker; the courier API does not know them.
+    awbNumber: { $nin: [null, ""], $not: /^CRN/i },
     $or: [{ lastProviderSyncAt: { $lt: staleThreshold } }, { lastProviderSyncAt: null }],
   })
     .limit(batchLimit)

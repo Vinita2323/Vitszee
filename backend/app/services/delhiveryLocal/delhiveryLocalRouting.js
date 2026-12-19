@@ -111,11 +111,16 @@ export function evaluateLocalEligibility({ seller: sellerInput, address, config 
   // Last backup for a customer with no usable coordinates, no city name and an unlisted
   // pincode: an identical pincode to an in-city seller is the same locality by definition.
   const samePin = Boolean(sellerOk && sellerPin && customerPin && sellerPin === customerPin);
+  // A map location outside the city wins over the text: "Ahmedabad Highway, Mehsana" is
+  // not Ahmedabad. (0,0) is an unset placeholder, not a location.
+  const customerPinnedOutside =
+    Boolean(customerPoint) && !(customerPoint.lat === 0 && customerPoint.lng === 0) && !customerGeoOk;
   const customerOk =
-    customerGeoOk ||
-    matchesLocalCity(customerCityText(order), config) ||
-    isLocalCityPincode(customerPin, config) ||
-    samePin;
+    !customerPinnedOutside &&
+    (customerGeoOk ||
+      matchesLocalCity(customerCityText(order), config) ||
+      isLocalCityPincode(customerPin, config) ||
+      samePin);
 
   const eligible = sellerOk && customerOk;
 

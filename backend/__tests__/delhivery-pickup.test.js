@@ -15,6 +15,8 @@ jest.unstable_mockModule("axios", () => ({ default: mockAxios }));
 // The routes file also mounts Delhivery Local, which these tests do not exercise.
 jest.unstable_mockModule("../app/controller/delhiveryLocalController.js", () => ({
   getDelhiveryLocalSettings: jest.fn(),
+  getLocalOverviewHandler: jest.fn(),
+  markCodReceivedHandler: jest.fn(),
   updateDelhiveryLocalSettings: jest.fn(),
   testLocalConnection: jest.fn(),
   getLocalQuoteHandler: jest.fn(),

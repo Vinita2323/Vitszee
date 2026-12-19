@@ -15,6 +15,12 @@ export const adminDelhiveryApi = {
   requestDelhiveryPickup: (data) => axiosInstance.post('/delhivery/pickup-request', data),
   registerSellerPickupLocation: (sellerId) => axiosInstance.post(`/delhivery/sellers/${sellerId}/register-pickup`),
   trackDelhiveryShipment: (identifier) => axiosInstance.get(`/delhivery/track/${identifier}`),
+
+  // Delhivery Local (same-city)
+  getDelhiveryLocalOverview: () => axiosInstance.get('/delhivery/local/overview'),
+  rebookDelhiveryLocal: (orderId) => axiosInstance.post(`/delhivery/local/orders/${orderId}/create`, { rebook: true }),
+  markDelhiveryCodReceived: (orderId, reference) =>
+    axiosInstance.post(`/delhivery/local/orders/${orderId}/cod-received`, { reference }),
 };
 
 export default adminDelhiveryApi;

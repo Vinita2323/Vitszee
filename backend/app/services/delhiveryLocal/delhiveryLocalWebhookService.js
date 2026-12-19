@@ -1,9 +1,10 @@
 import crypto from "crypto";
 import Shipment from "../../models/shipment.js";
 import WebhookEventLog from "../../models/webhookEventLog.js";
+import Order from "../../models/order.js";
 import logger from "../logger.js";
 import { getDelhiveryLocalConfig } from "./delhiveryLocalConfig.js";
-import { applyLocalFulfilment } from "./delhiveryLocalService.js";
+import { applyLocalFulfilment, cancelLocalOrder } from "./delhiveryLocalService.js";
 import { DelhiveryLocalWebhookError } from "./delhiveryLocalErrors.js";
 
 const SENSITIVE_HEADERS = new Set([
@@ -105,10 +106,16 @@ export async function processLocalWebhook(payload = {}, headers = {}, { rawBody 
     });
   } catch (err) {
     if (err.code === 11000) {
-      logger.warn(`[DelhiveryLocal Webhook] Duplicate event ignored: ${eventId}`);
-      return { duplicate: true, message: "Event already processed" };
+      // A resend of an event that failed last time must be tried again.
+      eventLog = await WebhookEventLog.findOne({ provider: "delhivery-local", eventId }).catch(() => null);
+      if (!eventLog || eventLog.processed || !eventLog.error) {
+        logger.warn(`[DelhiveryLocal Webhook] Duplicate event ignored: ${eventId}`);
+        return { duplicate: true, message: "Event already processed" };
+      }
+      eventLog.error = null;
+    } else {
+      logger.error(`[DelhiveryLocal Webhook] Failed to save event log: ${err.message}`);
     }
-    logger.error(`[DelhiveryLocal Webhook] Failed to save event log: ${err.message}`);
   }
 
   // 2. Locate the shipment: CRN lives in awbNumber; clientRef is our order id.
@@ -127,6 +134,44 @@ export async function processLocalWebhook(payload = {}, headers = {}, { rawBody 
       providerType: "forward",
     });
   }
+  // Found by our order id but holding another number: an old booking, or since moved to courier.
+  if (shipment && crn && shipment.awbNumber && shipment.awbNumber !== crn) {
+    logger.warn("[DelhiveryLocal Webhook] Ignoring update for a replaced booking", { crn, clientRef });
+    if (eventLog) {
+      eventLog.processed = true;
+      eventLog.processedAt = new Date();
+      await eventLog.save();
+    }
+    return { success: false, reason: "Replaced booking" };
+  }
+
+  // The create call got no answer but Delhivery did book it: take over its order id.
+  if (shipment && crn && !shipment.awbNumber && shipment.bookingUncertain) {
+    shipment.awbNumber = crn;
+    shipment.shipmentStatus = "ORDER_CREATED";
+    shipment.bookingUncertain = false;
+    shipment.failureReason = null;
+    shipment.failedAt = undefined;
+    await shipment.save();
+    const order = await Order.findOneAndUpdate(
+      { orderId: shipment.internalOrderId },
+      { $set: { awbNumber: crn, deliveryProvider: "delhivery", deliveryFailureReason: null } },
+      { new: true }
+    );
+    // Cancelled on our side while the booking was unknown: stop the rider.
+    if (order?.status === "cancelled") {
+      await cancelLocalOrder(shipment.internalOrderId).catch((err) =>
+        logger.error(`[DelhiveryLocal Webhook] Could not cancel late booking ${crn}: ${err.message}`)
+      );
+      if (eventLog) {
+        eventLog.processed = true;
+        eventLog.processedAt = new Date();
+        await eventLog.save();
+      }
+      return { success: true, shipmentId: shipment._id };
+    }
+  }
+
   if (!shipment) {
     logger.warn("[DelhiveryLocal Webhook] Shipment not found", { crn, clientRef });
     if (eventLog) {

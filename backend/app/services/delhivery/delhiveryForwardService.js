@@ -16,6 +16,7 @@ import {
 import { schedulePickup, applyPickupStatus } from "./delhiveryPickupService.js";
 import { emitOrderStatusUpdate } from "../orderSocketEmitter.js";
 import { cityStateFromPostal } from "./delhiveryPincode.js";
+import { isLocalAwb } from "../delhiveryLocal/delhiveryLocalStatusMapper.js";
 
 // Shipment states that mean a real, live shipment exists at Delhivery.
 export const LIVE_FORWARD_STATUSES = [
@@ -212,7 +213,8 @@ export async function createForwardOrder(orderId, options = {}) {
   }
 
   // A cancelled waybill cannot be reused: Delhivery keeps the order id linked to it.
-  if (existingShipment && existingShipment.shipmentStatus === "CANCELLED") {
+  // A cancelled Local booking is a different Delhivery system, so courier can take over.
+  if (existingShipment && existingShipment.shipmentStatus === "CANCELLED" && !isLocalAwb(existingShipment.awbNumber)) {
     throw new DelhiveryInvalidRequestError(
       `Order #${orderId} already has a cancelled Delhivery shipment (AWB ${existingShipment.awbNumber || "n/a"}); it cannot be re-dispatched automatically.`
     );
@@ -286,6 +288,19 @@ export async function createForwardOrder(orderId, options = {}) {
     });
 
   shipment.pickupLocationName = pickupLocationName;
+  if (existingShipment && (isLocalAwb(existingShipment.awbNumber) || existingShipment.deliveryOtpEnabled || existingShipment.bookingUncertain)) {
+    // Taking over from a Local booking: drop its rider, OTP and order id.
+    shipment.shipmentStatus = "PENDING";
+    shipment.awbNumber = undefined;
+    shipment.rider = undefined;
+    shipment.trackingUrl = undefined;
+    shipment.deliveryOtp = null;
+    shipment.deliveryOtpEnabled = false;
+    shipment.bookingUncertain = false;
+    shipment.environment = config.environment;
+    order.awbNumber = null;
+    order.deliveryMode = "courier";
+  }
   await shipment.save();
 
   // Delhivery's manifestation API takes a form body: format=json&data=<json>
@@ -458,6 +473,9 @@ export async function cancelForwardOrder(orderId, cancelReason = "Cancelled by u
   if (shipment?.shipmentStatus === "DELIVERED") {
     throw new DelhiveryInvalidRequestError("Cannot cancel: the Delhivery shipment is already delivered.");
   }
+  if (isLocalAwb(shipment?.awbNumber)) {
+    throw new DelhiveryInvalidRequestError("This is a Delhivery Local order; cancel it through Delhivery Local.");
+  }
   if (!shipment || !shipment.awbNumber || !LIVE_FORWARD_STATUSES.includes(shipment.shipmentStatus)) {
     logger.info(`[Delhivery] No live shipment to cancel for order #${orderId}`);
     return null;
@@ -516,6 +534,9 @@ export async function trackForwardOrder(orderIdOrAwb) {
 
   if (!shipment || !shipment.awbNumber) {
     throw new DelhiveryInvalidRequestError(`No Delhivery shipment found for identifier: ${orderIdOrAwb}`);
+  }
+  if (isLocalAwb(shipment.awbNumber)) {
+    throw new DelhiveryInvalidRequestError("This is a Delhivery Local order; sync it through Delhivery Local.");
   }
 
   const config = await getDelhiveryConfig();

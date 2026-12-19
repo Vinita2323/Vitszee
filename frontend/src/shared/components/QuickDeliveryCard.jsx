@@ -34,7 +34,7 @@ export default function QuickDeliveryCard({ orderId, role = "customer" }) {
     const load = async () => {
       try {
         const res = await axiosInstance.get(`/delhivery/track/${encodeURIComponent(orderId)}`);
-        const data = res?.data?.data ?? res?.data;
+        const data = res?.data?.result ?? res?.data?.data ?? res?.data;
         if (!alive || !data || data.deliveryType !== "quick") return;
         setTrack(data);
         if (TERMINAL.has(String(data.shipmentStatus || "").toUpperCase())) stopPolling();
@@ -71,6 +71,11 @@ export default function QuickDeliveryCard({ orderId, role = "customer" }) {
   const label = track.statusLabel || "Processing";
   const trackingUrl = track.trackingUrl || null;
   const hasRider = rider && (rider.name || rider.phone || rider.vehicleNumber);
+  const finished = TERMINAL.has(String(track.shipmentStatus || "").toUpperCase());
+  const otp = role === "customer" && !finished ? track.deliveryOtp : null;
+  const expectedBy = !finished && track.estimatedDeliveryTime
+    ? new Date(track.estimatedDeliveryTime).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : null;
 
   return (
     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 my-3">
@@ -103,8 +108,21 @@ export default function QuickDeliveryCard({ orderId, role = "customer" }) {
           ) : null}
         </div>
       ) : (
-        <div className="mt-2 text-sm text-slate-600">Assigning a rider…</div>
+        <div className="mt-2 text-sm text-slate-600">
+          {finished ? "" : "Assigning a rider…"}
+        </div>
       )}
+
+      {expectedBy ? (
+        <div className="mt-2 text-sm text-slate-700">Expected by {expectedBy}</div>
+      ) : null}
+
+      {otp ? (
+        <div className="mt-3 rounded-xl bg-white border border-emerald-200 p-3 text-center">
+          <div className="text-xs text-slate-600">Delivery OTP: give it to the rider only after you get your order</div>
+          <div className="text-2xl font-bold tracking-[0.4em] text-emerald-900">{otp}</div>
+        </div>
+      ) : null}
 
       {trackingUrl ? (
         <a

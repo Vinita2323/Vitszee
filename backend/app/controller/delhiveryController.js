@@ -15,7 +15,7 @@ import {
 import { requestOrderPickup } from "../services/delhivery/delhiveryPickupService.js";
 import { ensureSellerPickupLocation } from "../services/delhivery/delhiveryWarehouseService.js";
 import { processDelhiveryWebhook } from "../services/delhivery/delhiveryWebhookService.js";
-import { localStatusLabel } from "../services/delhiveryLocal/delhiveryLocalStatusMapper.js";
+import { localStatusLabel, isLocalAwb } from "../services/delhiveryLocal/delhiveryLocalStatusMapper.js";
 
 /**
  * GET /api/delhivery/config (Admin only)
@@ -147,6 +147,9 @@ async function canAccessOrder(user, orderId) {
   return false;
 }
 
+// Loaded only for Local orders, so the courier routes do not depend on the Local service.
+const localService = () => import("../services/delhiveryLocal/delhiveryLocalService.js");
+
 /**
  * POST /api/delhivery/shipments/:orderId/create-forward
  */
@@ -155,7 +158,10 @@ export const triggerForwardOrderCreation = async (req, res) => {
     const { orderId } = req.params;
     if (!(await canAccessOrder(req.user, orderId))) return handleResponse(res, 404, "Order not found");
     const shipment = await createForwardOrder(orderId);
-    return handleResponse(res, 200, "Delhivery shipment created", shipment);
+    // The delivery OTP is for the customer only; never hand it to a seller.
+    const safe = shipment?.toObject ? shipment.toObject() : { ...shipment };
+    delete safe.deliveryOtp;
+    return handleResponse(res, 200, "Delhivery shipment created", safe);
   } catch (err) {
     return handleResponse(res, err.statusCode || 400, err.message, { details: err.details });
   }
@@ -168,7 +174,10 @@ export const triggerOrderCancellation = async (req, res) => {
   try {
     const { orderId } = req.params;
     const { reason = "Cancelled by admin" } = req.body || {};
-    const shipment = await cancelForwardOrder(orderId, reason);
+    const existing = await Shipment.findOne({ internalOrderId: orderId, providerType: "forward" }).select("awbNumber").lean();
+    const shipment = isLocalAwb(existing?.awbNumber)
+      ? await (await localService()).cancelLocalOrder(orderId, reason)
+      : await cancelForwardOrder(orderId, reason);
     if (!shipment) return handleResponse(res, 200, "No live Delhivery shipment to cancel", null);
     return handleResponse(res, 200, "Shipment cancelled", shipment);
   } catch (err) {
@@ -181,7 +190,13 @@ export const triggerOrderCancellation = async (req, res) => {
  */
 export const syncShipmentTracking = async (req, res) => {
   try {
-    const result = await trackForwardOrder(req.params.orderId);
+    const existing = await Shipment.findOne({
+      $or: [{ internalOrderId: req.params.orderId }, { awbNumber: req.params.orderId }],
+      providerType: "forward",
+    }).select("awbNumber").lean();
+    const result = isLocalAwb(existing?.awbNumber)
+      ? await (await localService()).trackLocalOrder(req.params.orderId)
+      : await trackForwardOrder(req.params.orderId);
     return handleResponse(res, 200, "Tracking synced with Delhivery", result);
   } catch (err) {
     return handleResponse(res, err.statusCode || 400, err.message);
@@ -245,7 +260,16 @@ export const trackShipmentUnified = async (req, res) => {
       return handleResponse(res, 404, "Tracking details not found");
     }
 
-    const isQuick = /^CRN/i.test(String(shipment.awbNumber || ""));
+    const isQuick = isLocalAwb(shipment.awbNumber);
+    const role = req.user?.role;
+    const isCustomer = role === "customer" || role === "user";
+    const finished = ["DELIVERED", "CANCELLED", "FAILED"].includes(shipment.shipmentStatus);
+    // Delhivery dropped the booking but the order is still open: an admin is rearranging it.
+    let held = false;
+    if (isQuick && role !== "admin" && ["CANCELLED", "FAILED"].includes(shipment.shipmentStatus)) {
+      const order = await Order.findOne({ orderId: shipment.internalOrderId }).select("status").lean();
+      held = Boolean(order) && !["delivered", "cancelled"].includes(order.status);
+    }
     const rider = shipment.rider && (shipment.rider.name || shipment.rider.phone || shipment.rider.vehicleNumber || shipment.rider.id)
       ? {
           name: shipment.rider.name || null,
@@ -263,11 +287,14 @@ export const trackShipmentUnified = async (req, res) => {
       deliveryType: isQuick ? "quick" : "courier",
       internalOrderId: shipment.internalOrderId,
       awbNumber: shipment.awbNumber,
-      shipmentStatus: shipment.shipmentStatus,
-      status: shipment.shipmentStatus,
+      shipmentStatus: held ? "PENDING" : shipment.shipmentStatus,
+      status: held ? "PENDING" : shipment.shipmentStatus,
       providerStatus: shipment.providerStatus,
-      statusLabel: isQuick ? localStatusLabel(shipment.providerStatus) : undefined,
-      rider,
+      statusLabel: held ? "Arranging delivery" : isQuick ? localStatusLabel(shipment.providerStatus) : undefined,
+      rider: held ? null : rider,
+      // Customer only, and only while a rider still has to hand the parcel over.
+      deliveryOtp: isQuick && isCustomer && !finished ? shipment.deliveryOtp || null : null,
+      estimatedDeliveryTime: isQuick && !finished ? shipment.serviceabilityDetails?.estimatedDeliveryTime || null : null,
       trackingUrl: shipment.trackingUrl || null,
       timeline: shipment.timeline?.map((t) => ({
         status: t.status,
