@@ -26,7 +26,7 @@ import {
 import Modal from "@shared/components/ui/Modal";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { sellerApi } from "../services/sellerApi";
 import { useProductSkuPreview } from "@shared/hooks/useProductSkuPreview";
 import { toast } from "sonner";
@@ -137,6 +137,7 @@ const ProductManagement = () => {
   const [editingItem, setEditingItem] = useState(null);
   const [skuManual, setSkuManual] = useState(false);
   const [modalTab, setModalTab] = useState("general");
+  const editParamHandledRef = useRef(null);
 
   const displaySku = (product) => product.sku || "—";
 
@@ -546,6 +547,35 @@ const ProductManagement = () => {
     setIsProductModalOpen(true);
   };
 
+  React.useEffect(() => {
+    const editId = searchParams.get("edit");
+    if (!editId) {
+      editParamHandledRef.current = null;
+      return;
+    }
+    if (editParamHandledRef.current === editId) return;
+    editParamHandledRef.current = editId;
+
+    sellerApi
+      .getProductById(editId)
+      .then((res) => {
+        const productData = res?.data?.result;
+        if (res?.data?.success && productData) {
+          openEditModal(productData);
+        } else {
+          toast.error("Product not found");
+        }
+      })
+      .catch(() => {
+        toast.error("Failed to load product for editing");
+      })
+      .finally(() => {
+        const next = new URLSearchParams(searchParams);
+        next.delete("edit");
+        setSearchParams(next, { replace: true });
+      });
+  }, [searchParams, setSearchParams]);
+
   return (
     <div className="space-y-6 pb-16">
 
@@ -753,9 +783,12 @@ const ProductManagement = () => {
                         />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-slate-900">
+                        <Link
+                          to={`/seller/products/${p._id || p.id}`}
+                          className="text-sm font-medium text-slate-900 hover:text-[#1A8CFF] hover:underline transition-colors inline-block"
+                        >
                           {p.name}
-                        </p>
+                        </Link>
                         {String(p.approvalStatus || "").toLowerCase() === "pending" ? (
                           <p className="text-[10px] font-medium text-amber-600">
                             Hidden from customers until admin approval.
